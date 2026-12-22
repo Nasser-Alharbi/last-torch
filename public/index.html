@@ -133,7 +133,7 @@ dialog::backdrop { background: #000b; } dialog p { margin: 10px 0; } dialog .han
 .spot { min-height: 104px; display: grid; align-items: center; justify-items: center; } .spot .played { width: min(100%, 620px); grid-template-columns: minmax(0, 1fr); } .spot .what { grid-template-columns: 118px minmax(0, 1fr); } .spot .art { height: 66px; }
 
 /* big tables: smaller opponent panels in rows */
-.foes.crowd { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; } .crowd .foe { grid-template-columns: 50px minmax(0, 1fr); align-items: start; } .crowd .stats { padding: 4px 7px 6px; gap: 3px; } .crowd .who { font-size: .9rem; } .crowd .who b { display: block; overflow-wrap: anywhere; } .crowd .nums { font-size: .95rem; gap: 6px; } .crowd .nums span { gap: 2px; } .crowd .nums .glyph { width: .95em; height: .95em; } .crowd .fx span { font-size: .75rem; padding: 0 4px; }
+.foes.crowd { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; } .crowd .foe { grid-template-columns: 50px minmax(0, 1fr); align-items: start; } .crowd .stats { padding: 4px 5px 6px; gap: 3px; } .crowd .who { font-size: .9rem; } .crowd .who b { display: block; overflow-wrap: anywhere; } .crowd .nums { font-size: .82rem; gap: 3px; } .crowd .nums span { gap: 2px; } .crowd .nums .glyph { width: .95em; height: .95em; } .crowd .fx span { font-size: .75rem; padding: 0 4px; }
 
 /* Arabic: the page flips by itself; these are the parts that need help */
 :lang(ar) body { font-family: "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif; line-height: 1.6; }
@@ -378,13 +378,13 @@ function badge(l, faceless = false) {
   return el;
 }
 function playRow(x) {
-  if (x.kind === 'round') return h('div', { class: 'round' }, tr('Round {x}', { x: x.x }), x.notes.map(badge));
+  if (x.kind === 'round') return h('div', { class: 'round' }, tr('Round {x}', { x: x.x }), x.notes.map(l => badge(l)));
   const c = x.c && INFO[x.c];
   if (!c) return h('div', { class: 'began' }, face(x.h), h('b', {}, heroName(x.h)), h('span', { class: 'quiet' }, tr('Start of turn')), x.notes.map(l => badge(l, l.h === x.h)));
   return h('article', { class: `played ${c.kind}`, vars: { '--hero': HEROES[x.h].color } },
     h('div', { class: 'whom' }, face(x.h), h('b', {}, heroName(x.h)), x.t ? [h('span', { class: 'to', 'aria-hidden': 'true' }, lang === 'ar' ? '←' : '→'), face(x.t), h('b', {}, heroName(x.t))] : null),
     h('div', { class: 'what' }, svg(art(c.name), 'art'), h('div', {}, h('b', {}, tr(c.name)), h('div', { class: 'does' }, effects(c)))),
-    x.notes.length ? h('div', { class: 'badges' }, x.notes.map(badge)) : null);
+    x.notes.length ? h('div', { class: 'badges' }, x.notes.map(l => badge(l))) : null);
 }
 
 const furyText = p => p.majorUsed ? tr('Major power used') : tr('Fury: {x} of 8', { x: p.fury });
