@@ -3,10 +3,10 @@ import http from 'node:http';
 import { readFileSync } from 'node:fs';
 import { randomInt, randomUUID } from 'node:crypto';
 import { networkInterfaces } from 'node:os';
-import { HEROES, newGame, apply, view, bot, actor, Illegal } from './game.js';
+import { HEROES, SEATS, newGame, apply, view, bot, actor, Illegal } from './game.js';
 
-const SEATS = 4, MAX_ROOMS = 500, MAX_BODY = 2048;
-const AWAY_MS = 30_000, IDLE_TURN_MS = 120_000, EMPTY_ROOM_MS = 600_000, BOT_MS = 1_500;
+const MAX_ROOMS = 500, MAX_BODY = 2048;
+const AWAY_MS = 30_000, IDLE_TURN_MS = 120_000, EMPTY_ROOM_MS = 600_000;
 const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ';
 
 const file = (path, type) => ({ body: readFileSync(new URL(path, import.meta.url)), type: `${type}; charset=utf-8` });
@@ -14,6 +14,7 @@ const FILES = {
   '/': file('public/index.html', 'text/html'),
   '/art.js': file('public/art.js', 'text/javascript'),
   '/fx.js': file('public/fx.js', 'text/javascript'),
+  '/pictures.js': file('public/pictures.js', 'text/javascript'),
   '/text.js': file('public/text.js', 'text/javascript'),
   '/game.js': file('game.js', 'text/javascript'),
 };
@@ -191,6 +192,9 @@ export const server = http.createServer(async (req, res) => {
   }
 });
 
+/** Computer turns are slow enough to follow, quicker at big tables, and quickest once no person is left in the match. */
+const botDelay = room => !room.seats.some((s, i) => !away(s) && room.g.players[i].alive) ? 500 : room.seats.length > 6 ? 1_800 : 2_300;
+
 function tick() {
   const now = Date.now();
   for (const room of rooms.values()) {
@@ -202,7 +206,7 @@ function tick() {
       if (here.length < room.seats.length && here.some(s => !s.bot)) { room.seats = here; changed(room); }
     } else if (!room.g.over) {
       const seat = actor(room.g), waited = now - room.moved;
-      if (waited > (away(room.seats[seat]) ? BOT_MS : IDLE_TURN_MS)) {
+      if (waited > (away(room.seats[seat]) ? botDelay(room) : IDLE_TURN_MS)) {
         apply(room.g, seat, bot(room.g, seat));
         changed(room);
       }

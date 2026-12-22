@@ -126,11 +126,11 @@ requestAnimationFrame(frame);
 
 /* ---------- Moving pieces ---------- */
 /** Put a short-lived element on the page; it removes itself. */
-function overlay(cls, x, y, ms, text = '') {
+function overlay(cls, x, y, ms, content = '') {
   const el = document.createElement('div');
   el.className = cls;
   el.setAttribute('aria-hidden', 'true');
-  el.textContent = text;
+  el.append(content);
   el.style.left = x + 'px';
   el.style.top = y + 'px';
   document.body.append(el);
@@ -163,15 +163,24 @@ export function glow(panel, color) {
   panel?.animate([{ boxShadow: `0 0 0 0 ${color}` }, { boxShadow: `0 0 34px 5px ${color}`, offset: 0.3 }, { boxShadow: `0 0 0 0 transparent` }], { duration: 800 });
 }
 
+/** Drop icons onto a panel, so everyone sees what landed on whom. */
+export function stamp(panel, html) {
+  if (!panel) return;
+  const el = overlay('stamp does', ...middle(panel), 1500);
+  el.innerHTML = html; // only ever our own SVG
+  if (!still.matches) el.animate([{ transform: 'translate(-50%, -50%) scale(2.4)', opacity: 0 }, { transform: 'translate(-50%, -50%) scale(1)', opacity: 1, offset: 0.15 }, { transform: 'translate(-50%, -50%) scale(1)', opacity: 1, offset: 0.8 }, { transform: 'translate(-50%, -50%) scale(.8)', opacity: 0 }], { duration: 1500, fill: 'forwards' });
+}
+
 /** A card flies from one panel to another, or lifts off its own panel. */
-export function fly(from, to, name, color) {
+export function fly(from, to, content, color) {
   if (!from || still.matches) return;
   const [x, y] = middle(from), [tx, ty] = to ? middle(to) : [x, y - 40];
-  const el = overlay('ghost', x, y, 620, name);
+  const el = overlay('ghost', x, y, 1000, content);
   el.style.setProperty('--hero', color);
   el.animate([
     { transform: 'translate(-50%, -50%) scale(.5) rotate(-8deg)', opacity: 0 },
-    { transform: 'translate(-50%, -50%) scale(1.05)', opacity: 1, offset: 0.35 },
+    { transform: 'translate(-50%, -50%) scale(1.05)', opacity: 1, offset: 0.25 },
+    { transform: 'translate(-50%, -50%) scale(1.05)', opacity: 1, offset: 0.6 },
     { transform: `translate(calc(-50% + ${tx - x}px), calc(-50% + ${ty - y}px)) scale(${to ? 0.55 : 0.9}) rotate(${to ? 10 : 0}deg)`, opacity: to ? 0.9 : 0 },
-  ], { duration: 600, easing: 'cubic-bezier(.4, 0, .6, 1)', fill: 'forwards' });
+  ], { duration: 980, easing: 'cubic-bezier(.4, 0, .6, 1)', fill: 'forwards' });
 }
