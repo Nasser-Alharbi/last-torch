@@ -27,10 +27,22 @@ export const HEROES = {
     basics: [['Piston Punch', 's2', 6], ['Plate Up', 'w2', 4], ['Gear Bash', 's2w1', 4], ['Hammer Arm', 's3', 3], ['Fresh Oil', 'd2', 3]] },
   gloam: { name: 'Gloam', role: 'Living shadow', color: '#9a7bd0', powers: ['snuff', 'tradePlaces'], major: 'lightsOut',
     basics: [['Cold Touch', 's2', 6], ['Long Reach', 's3', 4], ['Flicker', 's1a1', 5], ['Thin Out', 'w3', 3], ['Listen', 'd2', 2]] },
+  juniper: { name: 'Juniper Fuse', role: 'Bomb maker', color: '#ee7fa6', powers: ['shortFuse', 'scatterShot'], major: 'chainReaction',
+    basics: [['Lit Match', 's2', 6], ['Loud Bang', 's3', 5], ['Spare Sparks', 's2a1', 4], ['Blast Apron', 'w3', 3], ['Rummage', 'd2', 2]] },
+  zahra: { name: 'Zahra Sunsand', role: 'Falconer', color: '#3fc4b4', powers: ['falconDive', 'mirage'], major: 'sandstorm',
+    basics: [['Curved Blade', 's2', 6], ['Noon Sun', 's3', 5], ['Swift Wing', 's1a1', 4], ['Dune Wall', 'w3', 3], ['Sharp Eyes', 's1d1', 2]] },
+  hob: { name: 'Hob Kettleblack', role: 'Dungeon cook', color: '#63b365', powers: ['secondHelping', 'fullBelly'], major: 'grandFeast',
+    basics: [['Rolling Pin', 's2', 6], ['Cast Iron Pan', 's2w1', 5], ['Chop Chop', 's1a1', 4], ['Hot Soup', 'm2', 3], ['Pantry Raid', 'd2', 2]] },
+  hild: { name: 'Hild Rimewarden', role: 'Frost keeper', color: '#9fd8ee', powers: ['shatter', 'coldSnap'], major: 'longWinter',
+    basics: [['Icicle', 's2', 6], ['Glacier Fist', 's3', 5], ['Snow Drift', 'w2', 4], ['Sleet', 's2a1', 3], ['Still Water', 'm1d1', 2]] },
+  pike: { name: 'Captain Pike', role: 'Drowned captain', color: '#4f86b4', powers: ['undertow', 'risingTide'], major: 'downWithTheShip',
+    basics: [['Boat Hook', 's2w1', 6], ['Broadside', 's3', 5], ['Hoist and Haul', 's1a1', 4], ['Barnacle Coat', 'w2', 3], ['Old Charts', 'd2', 2]] },
+  nub: { name: 'Nub and Nettle', role: 'Two goblins, one coat', color: '#cf6fc4', powers: ['bothHitIt', 'swapSeats'], major: 'outOfTheCoat',
+    basics: [['Ankle Bite', 's2w1', 6], ['Borrowed Sword', 's3', 4], ['Your Turn, My Turn', 's1a1', 5], ['Thick Coat', 'w3', 3], ['Deep Pockets', 'd2', 2]] },
 };
 
-const say = (g, text) => { g.log.push({ n: ++g.logN, text }); if (g.log.length > 40) g.log.shift(); };
-const nm = p => HEROES[p.hero].name;
+// Log lines are a template plus values (h and t are hero ids, c a card name, x a number), so each page can show its own language.
+const say = (g, text, values) => { g.log.push({ n: ++g.logN, text, ...values }); if (g.log.length > 40) g.log.shift(); };
 const pickOne = list => list[Math.floor(Math.random() * list.length)];
 export const enemies = (g, me) => g.players.map((_, i) => g.players[(me.seat + i) % g.players.length]).filter(p => p !== me && p.alive);
 export const majorReady = p => p.alive && !p.majorUsed && p.fury >= FURY && !MAJORS[HEROES[p.hero].major].auto;
@@ -61,7 +73,7 @@ function announceMajor(g, p) {
   p.majorUsed = true;
   p.fury = 0;
   g.major = { n: (g.major?.n ?? 0) + 1, hero: p.hero };
-  say(g, `${nm(p)} unleashes ${MAJORS[HEROES[p.hero].major].name}!`);
+  say(g, '{h} unleashes {c}!', { h: p.hero, c: MAJORS[HEROES[p.hero].major].name });
 }
 
 /** Life loss that ignores ward. Returns the life actually lost. */
@@ -71,7 +83,7 @@ function lose(g, p, n) {
   if (!n) return 0;
   p.life -= n;
   gainFury(p, n);
-  say(g, `${nm(p)} loses ${n} life.`);
+  say(g, '{h} loses {x} life.', { h: p.hero, x: n });
   if (p.life > 0) return n;
   if (p.hero === 'clatter' && !p.majorUsed && p.fury >= FURY) {
     announceMajor(g, p);
@@ -83,27 +95,34 @@ function lose(g, p, n) {
   p.fx = {};
   p.discard.push(...p.hand.splice(0));
   clearMarksBy(g, p);
-  say(g, `${nm(p)} falls.`);
+  say(g, '{h} falls.', { h: p.hero });
   const left = g.players.filter(q => q.alive);
   if (left.length === 1) {
     g.over = true;
     g.winner = left[0].seat;
     g.pending = [];
-    say(g, `${nm(left[0])} is the last one standing.`);
+    say(g, '{h} is the last one standing.', { h: left[0].hero });
   }
   return n;
+}
+
+function discardRandom(g, p) {
+  if (!p.hand.length) return;
+  const [card] = p.hand.splice(Math.floor(Math.random() * p.hand.length), 1);
+  p.discard.push(card);
+  say(g, '{h} discards {c}.', { h: p.hero, c: CARDS[card].name });
 }
 
 /** One hit. Returns the life the target lost. */
 function strike(g, me, t, n, pierce = false) {
   if (g.over || !me.alive || !t.alive || n <= 0) return 0;
   g.struck = true;
-  if (g.hexed) { say(g, `The hex swallows ${nm(me)}'s strike.`); return 0; }
-  if (t.fx.smoke) { delete t.fx.smoke; say(g, `The strike passes through ${nm(t)}'s smoke.`); return 0; }
+  if (g.hexed) { say(g, "The hex swallows {h}'s strike.", { h: me.hero }); return 0; }
+  if (t.fx.smoke) { delete t.fx.smoke; say(g, "The strike passes through {h}'s smoke.", { h: t.hero }); return 0; }
   n += (me.fx.wolf ? 1 : 0) + (t.fx.mark === undefined ? 0 : 1);
   const blocked = pierce ? 0 : Math.min(t.ward, n);
   t.ward -= blocked;
-  if (blocked) say(g, `${nm(t)}'s ward blocks ${blocked}.`);
+  if (blocked) say(g, "{h}'s ward blocks {x}.", { h: t.hero, x: blocked });
   gainFury(me, n);
   const lost = lose(g, t, n - blocked);
   if (t.fx.vow) lose(g, me, 1);
@@ -119,8 +138,8 @@ export const POWERS = {
     run(g, me, t) { strike(g, me, t, Math.ceil((MAX_LIFE - me.life) / 2)); } },
   ironVow: { name: 'Iron Vow', text: 'Gain 1 ward. Until your next turn, anyone who hits you loses 1 life.',
     run(g, me) { me.ward += 1; me.fx.vow = 1; } },
-  dawnBell: { name: 'Dawn Bell', text: 'Mend 3. The torch gains 2.',
-    run(g, me) { mend(me, 3); g.torch += 2; } },
+  dawnBell: { name: 'Dawn Bell', text: 'Mend 2. The torch gains 2.',
+    run(g, me) { mend(me, 2); g.torch += 2; } },
   cutpurse: { name: 'Cutpurse', text: "Steal a random card from an enemy's hand. Play again.", target: true,
     run(g, me, t) { if (t.hand.length) me.hand.push(...t.hand.splice(Math.floor(Math.random() * t.hand.length), 1)); g.plays++; } },
   smokeStep: { name: 'Smoke Step', text: 'The next hit on you misses. Play again.',
@@ -156,7 +175,7 @@ export const POWERS = {
       if (pick === undefined) return draw(g, me, 2);
       const pile = g.players.find(p => p.discard.includes(pick)).discard;
       pile.splice(pile.indexOf(pick), 1);
-      say(g, `The song calls up ${CARDS[pick].name}.`);
+      say(g, 'The song calls up {c}.', { c: CARDS[pick].name });
       basic(g, me, t, CARDS[pick]);
       me.discard.push(pick);
     } },
@@ -168,6 +187,30 @@ export const POWERS = {
     run(g, me, t) { g.torch = Math.max(0, g.torch - 2); strike(g, me, t, g.torch ? 2 : 4); } },
   tradePlaces: { name: 'Trade Places', text: 'Swap ward with an enemy. Play again.', target: true,
     run(g, me, t) { [me.ward, t.ward] = [t.ward, me.ward]; g.plays++; } },
+  shortFuse: { name: 'Short Fuse', text: 'Stick a bomb on an enemy. They lose 3 life at the start of their next turn. Play again.', target: true,
+    run(g, me, t) { t.fx.bomb = 3; g.plays++; } },
+  scatterShot: { name: 'Scatter Shot', text: 'Strike every enemy for 2.',
+    run(g, me) { strikeAll(g, me, 2); } },
+  falconDive: { name: 'Falcon Dive', text: 'Strike 2, ignoring ward. Play again.', target: true,
+    run(g, me, t) { strike(g, me, t, 2, true); g.plays++; } },
+  mirage: { name: 'Mirage', text: 'Gain 1 ward, plus 1 for each enemy. Draw 1.',
+    run(g, me) { me.ward += 1 + enemies(g, me).length; draw(g, me, 1); } },
+  secondHelping: { name: 'Second Helping', text: 'Mend 1 for each card left in your hand, up to 4.',
+    run(g, me) { mend(me, Math.min(4, me.hand.length)); } },
+  fullBelly: { name: 'Full Belly', text: 'Strike for a third of your life, rounded up.', target: true,
+    run(g, me, t) { strike(g, me, t, Math.ceil(me.life / 3)); } },
+  shatter: { name: 'Shatter', text: "Destroy an enemy's ward. Strike 2, plus 1 for every 2 ward destroyed.", target: true,
+    run(g, me, t) { const broken = t.ward; t.ward = 0; strike(g, me, t, 2 + Math.floor(broken / 2)); } },
+  coldSnap: { name: 'Cold Snap', text: 'Strike 2. The target can play only one card on their next turn.', target: true,
+    run(g, me, t) { strike(g, me, t, 2); if (t.alive) t.fx.frozen = 1; } },
+  undertow: { name: 'Undertow', text: 'Strike 2. The target discards a random card.', target: true,
+    run(g, me, t) { strike(g, me, t, 2); discardRandom(g, t); } },
+  risingTide: { name: 'Rising Tide', text: 'Strike 2, plus 1 for every 4 cards in your discard pile, up to 5.', target: true,
+    run(g, me, t) { strike(g, me, t, Math.min(5, 2 + Math.floor(me.discard.length / 4))); } },
+  bothHitIt: { name: 'Both Hit It', text: 'Strike 2, twice.', target: true,
+    run(g, me, t) { strike(g, me, t, 2); strike(g, me, t, 2); } },
+  swapSeats: { name: 'Swap Seats', text: 'Discard your hand, then draw that many cards plus 1. Play again.',
+    run(g, me) { const n = me.hand.length; me.discard.push(...me.hand.splice(0)); draw(g, me, n + 1); g.plays++; } },
 };
 
 export const MAJORS = {
@@ -200,6 +243,18 @@ export const MAJORS = {
     run(g, me, t) { me.ward += 3; strike(g, me, t, me.ward); } },
   lightsOut: { name: 'Lights Out', text: 'Put out the torch. Strike every enemy for 2.',
     run(g, me) { g.torch = 0; strikeAll(g, me, 2); } },
+  chainReaction: { name: 'Chain Reaction', text: 'Every enemy loses 2 life, or 4 if they carry a bomb. The bombs are used up.',
+    run(g, me) { for (const e of enemies(g, me)) { const n = e.fx.bomb ? 4 : 2; delete e.fx.bomb; lose(g, e, n); } } },
+  sandstorm: { name: 'Sandstorm', text: 'Strike every enemy for 1. Each discards a random card and skips their next draw.',
+    run(g, me) { for (const e of enemies(g, me)) { strike(g, me, e, 1); if (e.alive) { discardRandom(g, e); e.fx.noDraw = 1; } } } },
+  grandFeast: { name: 'The Grand Feast', text: 'Mend 5. Draw 3.',
+    run(g, me) { mend(me, 5); draw(g, me, 3); } },
+  longWinter: { name: 'The Long Winter', text: 'Gain 2 ward. Strike every enemy for 2. They can play only one card on their next turn.',
+    run(g, me) { me.ward += 2; strikeAll(g, me, 2); for (const e of enemies(g, me)) e.fx.frozen = 1; } },
+  downWithTheShip: { name: 'Down With the Ship', text: 'Every enemy loses 3 life. Then you lose 2 life.',
+    run(g, me) { for (const e of enemies(g, me)) lose(g, e, 3); lose(g, me, 2); } },
+  outOfTheCoat: { name: 'Out of the Coat', text: 'Draw 2. Play 3 more cards.',
+    run(g, me) { draw(g, me, 2); g.plays += 3; } },
 };
 
 /** Every physical card, indexed by its id. */
@@ -252,6 +307,7 @@ function startTurn(g) {
   clearMarksBy(g, p);
   if (p.fx.regrow) { mend(p, 1); if (!--p.fx.regrow) delete p.fx.regrow; }
   if (p.fx.stag) p.ward++;
+  if (p.fx.bomb) { const n = p.fx.bomb; delete p.fx.bomb; lose(g, p, n); }
   if (p.fx.bog) { if (!--p.fx.bog) delete p.fx.bog; lose(g, p, 1); }
   if (!g.torch) lose(g, p, 1);
   if (p.fx.noDraw) delete p.fx.noDraw; else draw(g, p, 1);
@@ -262,6 +318,7 @@ function settle(g) {
   const p = g.players[g.turn];
   if (g.over || g.pending.length) return;
   if (p.alive && g.plays > 0 && (p.hand.length || majorReady(p))) return;
+  delete p.fx.frozen;
   const next = enemies(g, p)[0].seat;
   if (next < g.turn) {
     g.round++;
@@ -295,7 +352,7 @@ export function apply(g, seat, move) {
     need(move.card === null || at >= 0, 'That card is not in your hand.');
     g.pending.shift();
     if (move.card === null) lose(g, me, 1);
-    else { me.discard.push(...me.hand.splice(at, 1)); say(g, `${nm(me)} discards ${CARDS[move.card].name}.`); }
+    else { me.discard.push(...me.hand.splice(at, 1)); say(g, '{h} discards {c}.', { h: me.hero, c: CARDS[move.card].name }); }
     return settle(g);
   }
   if (move.type === 'end') { g.plays = 0; return settle(g); }
@@ -314,7 +371,7 @@ export function apply(g, seat, move) {
     const t = aim(g, me, needsTarget(me, move.card, pick), move.target);
     run = () => {
       me.hand.splice(at, 1);
-      say(g, `${nm(me)} plays ${c.name}${t ? ` on ${nm(t)}` : ''}.`);
+      say(g, t ? '{h} plays {c} on {t}.' : '{h} plays {c}.', { h: me.hero, c: c.name, t: t?.hero });
       c.power ? POWERS[c.power].run(g, me, t, pick) : basic(g, me, t, c);
       if (!c.power) me.last = move.card;
       me.discard.push(move.card);
@@ -332,6 +389,7 @@ export function apply(g, seat, move) {
   g.struck = false;
   run();
   if (g.struck) delete me.fx.hex;
+  if (me.fx.frozen) g.plays = 0;
   settle(g);
 }
 
@@ -358,10 +416,10 @@ function moves(g, seat) {
 
 function worth(p) {
   if (!p.alive) return -5;
-  const { wolf, stag, smoke, vow, tune, regrow, hex, mark, noDraw, bog } = p.fx;
+  const { wolf, stag, smoke, vow, tune, regrow, hex, mark, noDraw, bog, bomb, frozen } = p.fx;
   return p.life - Math.max(0, 4 - p.life) * 0.7 + p.ward * 0.8 + p.hand.length * 0.7 + p.fury * 0.15 - (p.majorUsed ? 2.5 : 0)
     + (wolf ? 2.5 : 0) + (stag ? 2 : 0) + (smoke ? 1.7 : 0) + (vow ? 1 : 0) + (tune ? (p.life < 5 ? 3 : 0.3) : 0) + (regrow ?? 0) * 0.8
-    - (hex ? 1.8 : 0) - (mark === undefined ? 0 : 1.3) - (noDraw ? 0.7 : 0) - (bog ?? 0);
+    - (hex ? 1.8 : 0) - (mark === undefined ? 0 : 1.3) - (noDraw ? 0.7 : 0) - (bog ?? 0) - (bomb ?? 0) * 0.9 - (frozen ? 0.8 : 0);
 }
 
 export function bot(g, seat) {

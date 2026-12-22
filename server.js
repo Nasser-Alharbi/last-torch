@@ -13,6 +13,8 @@ const file = (path, type) => ({ body: readFileSync(new URL(path, import.meta.url
 const FILES = {
   '/': file('public/index.html', 'text/html'),
   '/art.js': file('public/art.js', 'text/javascript'),
+  '/fx.js': file('public/fx.js', 'text/javascript'),
+  '/text.js': file('public/text.js', 'text/javascript'),
   '/game.js': file('game.js', 'text/javascript'),
 };
 

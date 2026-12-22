@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { HEROES, CARDS, MAX_LIFE, FURY, newGame, apply, view, bot, actor, Illegal } from './game.js';
+import { readFileSync } from 'node:fs';
+import { AR, WORDS, FX, HELP } from './public/text.js';
+import { HEROES, CARDS, POWERS, MAJORS, MAX_LIFE, FURY, newGame, apply, view, bot, actor, Illegal } from './game.js';
 
 const id = (hero, name) => { const i = CARDS.findIndex(c => c.hero === hero && c.name === name); assert.ok(i >= 0, name); return i; };
 
@@ -9,6 +11,7 @@ function table(heroes, ...names) {
   const g = newGame(heroes);
   Object.assign(g, { turn: 0, plays: 1, torch: 10, pending: [], only: null });
   for (const p of g.players) Object.assign(p, { life: 10, ward: 0, fury: 0, fx: {} });
+  for (const p of g.players) p.deck.push(...p.hand.splice(3)); // whoever started has already drawn
   const me = g.players[0];
   me.deck.push(...me.hand);
   me.hand = names.map(n => id(me.hero, n));
@@ -21,6 +24,26 @@ const lives = g => g.players.map(p => p.life);
 
 test('each hero has 24 cards', () => {
   for (const hero in HEROES) assert.equal(CARDS.filter(c => c.hero === hero).length, 24, hero);
+});
+
+test('every piece of text has Arabic, with the same values', () => {
+  const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
+  const quoted = (source, call) => [...source.matchAll(new RegExp(call + `(?:'([^']*)'|"([^"]*)")`, 'g'))].map(m => m[1] ?? m[2]);
+  const rules = read('game.js'), server = read('server.js'), page = read('public/index.html');
+  const texts = [
+    ...Object.values(HEROES).flatMap(h => [h.name, h.role]), ...CARDS.map(c => c.name),
+    ...[...Object.values(POWERS), ...Object.values(MAJORS)].flatMap(p => [p.name, p.text]),
+    ...Object.values(WORDS), ...Object.values(FX), ...HELP.flat(),
+    ...quoted(rules, 'say\\(g, (?:t \\? )?'), '{h} plays {c}.',
+    ...[rules, server].flatMap(s => quoted(s, 'need\\([^;]*?, ')), ...quoted(page, '\\b(?:tr|toast)\\('), 'Something went wrong on the server.',
+  ];
+  assert.ok(texts.length > 300);
+  const values = text => [...text.matchAll(/\{\w+\}/g)].map(m => m[0]).sort().join();
+  for (const text of texts) {
+    assert.ok(AR[text], `no Arabic for: ${text}`);
+    assert.equal(values(AR[text]), values(text), text);
+  }
+  for (const key of Object.keys(AR)) assert.ok(texts.includes(key) || /major|New match|Computer/i.test(key), `unused Arabic: ${key}`);
 });
 
 test('ward blocks, the rest hurts, and both sides gain fury', () => {
@@ -249,6 +272,74 @@ test('major powers', () => {
   assert.deepEqual([g.torch, ...lives(g)], [0, 10, 7, 8]); // the next player also pays the dark
 });
 
+test('powers and majors of the six newer heroes', () => {
+  let g = table(['juniper', 'brakka', 'oswin'], 'Short Fuse', 'Scatter Shot');
+  play(g, 'Short Fuse', { target: 1 });
+  play(g, 'Scatter Shot');
+  assert.deepEqual([...lives(g), g.players[1].fx.bomb], [10, 5, 8, undefined]);
+  g = table(['juniper', 'brakka', 'oswin'], 'Lit Match');
+  g.players[2].fx.bomb = 3;
+  major(g);
+  assert.deepEqual(lives(g), [10, 8, 6]);
+
+  g = table(['zahra', 'brakka', 'oswin'], 'Falcon Dive', 'Mirage');
+  g.players[1].ward = 4;
+  play(g, 'Falcon Dive', { target: 1 });
+  play(g, 'Mirage');
+  assert.deepEqual([g.players[1].life, g.players[1].ward, g.players[0].ward, g.players[0].hand.length], [8, 4, 3, 1]);
+  g = table(['zahra', 'brakka', 'oswin'], 'Curved Blade');
+  major(g);
+  assert.deepEqual([...lives(g), g.players[1].hand.length, g.players[2].hand.length, g.players[2].fx.noDraw], [10, 9, 9, 2, 2, 1]);
+
+  g = table(['hob', 'brakka'], 'Second Helping', 'Full Belly', 'Hot Soup');
+  g.plays = 2;
+  g.players[0].life = 5;
+  play(g, 'Second Helping');
+  play(g, 'Full Belly');
+  assert.deepEqual(lives(g), [7, 7]);
+  g = table(['hob', 'brakka'], 'Hot Soup');
+  g.players[0].life = 4;
+  major(g);
+  assert.deepEqual([g.players[0].life, g.players[0].hand.length], [9, 4]);
+
+  g = table(['hild', 'brakka'], 'Shatter');
+  g.players[1].ward = 5;
+  play(g, 'Shatter');
+  assert.deepEqual([g.players[1].ward, g.players[1].life], [0, 6]);
+  g = table(['hild', 'wren'], 'Cold Snap');
+  play(g, 'Cold Snap');
+  const knife = id('wren', 'Quick Knife');
+  g.players[1].hand = [knife, knife + 1];
+  apply(g, 1, { type: 'play', card: knife }); // "play again" is frozen
+  assert.deepEqual([g.turn, g.players[1].life, g.players[1].fx.frozen], [0, 8, undefined]);
+  g = table(['hild', 'brakka', 'oswin'], 'Icicle');
+  major(g);
+  assert.deepEqual([...lives(g), g.players[0].ward, g.players[2].fx.frozen], [10, 8, 8, 2, 1]);
+
+  g = table(['pike', 'brakka', 'oswin'], 'Undertow', 'Rising Tide');
+  g.plays = 2;
+  g.players[0].discard = g.players[0].deck.splice(0, 7);
+  play(g, 'Undertow', { target: 2 });
+  assert.deepEqual([g.players[2].life, g.players[2].hand.length], [8, 2]);
+  play(g, 'Rising Tide', { target: 1 });
+  assert.equal(g.players[1].life, 6);
+  g = table(['pike', 'brakka', 'oswin'], 'Boat Hook');
+  g.players[1].ward = 5;
+  major(g);
+  assert.deepEqual(lives(g), [8, 7, 7]);
+
+  g = table(['nub', 'brakka'], 'Swap Seats', 'Both Hit It', 'Ankle Bite');
+  g.plays = 2;
+  g.players[1].ward = 1;
+  play(g, 'Both Hit It');
+  assert.equal(g.players[1].life, 7);
+  play(g, 'Swap Seats');
+  assert.deepEqual([g.players[0].hand.length, g.turn], [2, 0]);
+  g = table(['nub', 'brakka'], 'Ankle Bite');
+  major(g);
+  assert.deepEqual([g.players[0].hand.length, g.plays], [3, 3]);
+});
+
 test('the last hero standing wins', () => {
   const g = table(['brakka', 'oswin'], 'Pit Swing');
   g.players[1].life = 2;
@@ -257,7 +348,7 @@ test('the last hero standing wins', () => {
 });
 
 test('computer matches always finish and no hero dominates', t => {
-  const MATCHES = 2000, names = Object.keys(HEROES);
+  const MATCHES = 3000, names = Object.keys(HEROES);
   const stats = Object.fromEntries(names.map(n => [n, { played: 0, share: 0 }]));
   let rounds = 0;
   for (let i = 0; i < MATCHES; i++) {

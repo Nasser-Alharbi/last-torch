@@ -1,0 +1,157 @@
+// Page text that is not card data, and the Arabic for everything. English text is the key; test.js checks nothing is missing.
+export const WORDS = { s: 'Strike {x}', w: 'Ward {x}', m: 'Mend {x}', d: 'Draw {x}', a: 'Play again' };
+
+export const FX = { wolf: 'Wolf Shape', stag: 'Stag Shape', smoke: 'Smoke', vow: 'Iron Vow', tune: 'Cannot fall', regrow: 'Regrow {x}', hex: 'Hexed',
+  mark: 'Marked', noDraw: 'No draw', bog: 'Bog {x}', bomb: 'Bomb', frozen: 'Frozen' };
+
+export const HELP = [
+  ['Goal', 'Everyone starts with 12 life and 3 cards. On your turn you draw 1 card, then play 1 card. The last hero standing wins.'],
+  ['Strike', 'Deals damage to an enemy.'],
+  ['Ward', 'Stays with you and blocks damage until it is used up.'],
+  ['Mend', 'Heals you, up to 12 life.'],
+  ['The torch', 'Loses 1 each round. Once it is out, everyone loses 1 life at the start of their turn, and ward does not help.'],
+  ['Fury', 'Fills by 1 for each damage you deal and each life you lose. At 8, your major power is ready. Use it in place of a card, once per match.'],
+  ['Away players', 'If someone disconnects for 30 seconds, or takes longer than 2 minutes on a turn, the computer plays for them.'],
+];
+
+export const AR = {
+  // Heroes and roles
+  'Brakka Emberjaw': 'براكا فك الجمر', 'Pit fighter': 'مقاتل الحلبة', 'Ser Oswin Vale': 'السير أوزوين', 'Oathkeeper': 'حامي العهد',
+  'Wren Latchkey': 'رين أم المفاتيح', 'Thief': 'لصوصية وخفة', 'Maelis Thorne': 'مايليس ثورن', 'Stormcaller': 'نداء العاصفة',
+  'Tobin Ashgrove': 'توبين آشغروف', 'Shapeshifter': 'تبديل الهيئات', 'Ilka Farshot': 'إيلكا بعيدة المرمى', 'Hunter': 'صيد ورماية',
+  'Grusk': 'غراسك', 'Bridge troll': 'غول الجسر', 'Lady Sorrel': 'الليدي سوريل', 'Vampire': 'مصاصة دماء',
+  'Mother Mossback': 'الأم طحلب', 'Swamp witch': 'ساحرة المستنقع', 'Clatter': 'قرقعة', 'Bone piper': 'زمّار العظام',
+  'Ferrum': 'فيروم', 'Clockwork guard': 'حارس آلي', 'Gloam': 'غسق', 'Living shadow': 'ظل حي',
+  'Juniper Fuse': 'جونيبر فتيل', 'Bomb maker': 'صانعة قنابل', 'Zahra Sunsand': 'زهرة الرمال', 'Falconer': 'صقّارة الصحراء',
+  'Hob Kettleblack': 'هوب أبو القدر', 'Dungeon cook': 'طباخ القبو', 'Hild Rimewarden': 'هيلد الجليدية', 'Frost keeper': 'حارسة الصقيع',
+  'Captain Pike': 'القبطان بايك', 'Drowned captain': 'قبطان غريق', 'Nub and Nettle': 'نوب ونيتل', 'Two goblins, one coat': 'عفريتان في معطف واحد',
+
+  // Basic cards
+  'Pit Swing': 'ضربة الحلبة', 'Skull Knock': 'نطحة', 'Hot Temper': 'طبع حامٍ', 'Scarred Hide': 'جلد مليء بالندوب', 'Spit Coals': 'بصق الجمر',
+  'Measured Cut': 'قطع محسوب', 'Shield Rush': 'اندفاع بالدرع', 'Hold the Door': 'صمود عند الباب', 'Quiet Prayer': 'دعاء هادئ', 'Rally': 'شد العزم',
+  'Quick Knife': 'سكين سريعة', 'Back Alley': 'زقاق خلفي', 'Case the Room': 'تفقّد الغرفة', 'Duck Under': 'انحناءة سريعة', 'Rusty Hook': 'خطاف صدئ',
+  'Static Lash': 'سوط الكهرباء', 'Thunderclap': 'قصف الرعد', 'Read the Sky': 'قراءة السماء', 'Tailwind': 'ريح مواتية', 'Wall of Rain': 'جدار المطر',
+  'Claw': 'مخلب', 'Snap and Circle': 'عضة والتفاف', 'Bark Skin': 'جلد من لحاء', 'Chew the Root': 'مضغ الجذور', 'Pounce': 'انقضاض',
+  'Loose': 'إطلاق السهم', 'Heavy Draw': 'شدة قوس قوية', 'Nock Again': 'سهم آخر', 'Take Cover': 'احتماء', 'Track': 'تتبّع الأثر',
+  'Big Fist': 'قبضة ضخمة', 'Throw Rock': 'رمي صخرة', 'Stone Belly': 'بطن من حجر', 'Eat Something': 'وجبة سريعة', 'Stomp Stomp': 'دوس دوس',
+  'Fine Rapier': 'سيف رفيع', 'Cold Hands': 'يدان باردتان', 'Velvet Step': 'خطوة مخملية', 'Ruinous Waltz': 'رقصة الخراب', 'Old Letters': 'رسائل قديمة',
+  'Thrown Toad': 'ضفدع طائر', 'Crooked Stick': 'عصا معوجّة', 'Mud Bath': 'حمّام طين', 'Stir the Pot': 'تحريك القدر', 'Dried Herbs': 'أعشاب مجففة',
+  'Rib Jab': 'وخزة ضلع', 'Shrill Note': 'نغمة حادة', 'Double Time': 'إيقاع مضاعف', 'Rattle Guard': 'درع العظام', 'Hum a Bar': 'دندنة',
+  'Piston Punch': 'لكمة المكبس', 'Plate Up': 'تصفيح', 'Gear Bash': 'ضربة التروس', 'Hammer Arm': 'ذراع المطرقة', 'Fresh Oil': 'زيت جديد',
+  'Cold Touch': 'لمسة باردة', 'Long Reach': 'يد طويلة', 'Flicker': 'وميض', 'Thin Out': 'تلاشٍ', 'Listen': 'إصغاء',
+  'Lit Match': 'عود ثقاب مشتعل', 'Loud Bang': 'دويّ عالٍ', 'Spare Sparks': 'شرر إضافي', 'Blast Apron': 'مئزر واقٍ', 'Rummage': 'تفتيش الحقيبة',
+  'Curved Blade': 'نصل مقوّس', 'Noon Sun': 'شمس الظهيرة', 'Swift Wing': 'جناح سريع', 'Dune Wall': 'جدار الكثبان', 'Sharp Eyes': 'عينان حادتان',
+  'Rolling Pin': 'مرقاق العجين', 'Cast Iron Pan': 'مقلاة حديدية', 'Chop Chop': 'تقطيع سريع', 'Hot Soup': 'حساء ساخن', 'Pantry Raid': 'غارة على المؤن',
+  'Icicle': 'رمح جليدي', 'Glacier Fist': 'قبضة الجليد', 'Snow Drift': 'كومة ثلج', 'Sleet': 'مطر ثلجي', 'Still Water': 'ماء ساكن',
+  'Boat Hook': 'خطاف القارب', 'Broadside': 'قصف جانبي', 'Hoist and Haul': 'رفع وسحب', 'Barnacle Coat': 'معطف الأصداف', 'Old Charts': 'خرائط قديمة',
+  'Ankle Bite': 'عضة الكاحل', 'Borrowed Sword': 'سيف مستعار', 'Your Turn, My Turn': 'دورك ثم دوري', 'Thick Coat': 'معطف سميك', 'Deep Pockets': 'جيوب عميقة',
+
+  // Powers
+  'Blood Price': 'ثمن الدم', 'Lose 2 life, then strike 5.': 'خسارة 2 من حياتك، ثم ضربة بقوة 5.',
+  'Last Stand': 'الوقفة الأخيرة', 'Strike for half your missing life, rounded up.': 'ضربة بقوة نصف ما فقدته من حياة، مع التقريب للأعلى.',
+  'Iron Vow': 'عهد الحديد', 'Gain 1 ward. Until your next turn, anyone who hits you loses 1 life.': 'درع +1. حتى دورك القادم، كل من يصيبك يخسر 1 من حياته.',
+  'Dawn Bell': 'جرس الفجر', 'Mend 2. The torch gains 2.': 'شفاء 2. تزداد الشعلة 2.',
+  'Cutpurse': 'نشل', "Steal a random card from an enemy's hand. Play again.": 'سرقة بطاقة عشوائية من يد خصم. لعب بطاقة أخرى.',
+  'Smoke Step': 'خطوة الدخان', 'The next hit on you misses. Play again.': 'الضربة القادمة عليك تخطئ. لعب بطاقة أخرى.',
+  'Forked Spark': 'شرارة متشعبة', 'Strike 2 on one enemy and 1 on each other enemy.': 'ضربة بقوة 2 على خصم، وبقوة 1 على كل خصم آخر.',
+  'Echo': 'صدى', 'Repeat the last basic card you played. If there is none, draw 2.': 'تكرار آخر بطاقة عادية لعبتها. إن لم توجد، سحب 2.',
+  'Wolf Shape': 'هيئة الذئب', 'Strike 1. Until you take Stag Shape, your strikes deal 1 more.': 'ضربة بقوة 1. تزداد ضرباتك 1 إلى أن تأخذ هيئة الأيل.',
+  'Stag Shape': 'هيئة الأيل', 'Gain 2 ward. Until you take Wolf Shape, gain 1 ward at the start of each turn.': 'درع +2. ثم درع +1 في بداية كل دور لك إلى أن تأخذ هيئة الذئب.',
+  'Marked': 'هدف محدد', 'Until your next turn, every hit on the target deals 1 more. Play again.': 'حتى دورك القادم، تزداد كل ضربة على الهدف 1. لعب بطاقة أخرى.',
+  'Snare': 'شَرَك', 'Strike 2. The target does not draw next turn.': 'ضربة بقوة 2. لا يسحب الهدف في دوره القادم.',
+  'Regrow': 'تجدد', 'Gain 1 ward. Mend 1 at the start of your next 3 turns.': 'درع +1. شفاء 1 في بداية أدوارك الثلاثة القادمة.',
+  'Pay the Toll': 'دفع الرسوم', 'Each enemy discards a card or loses 1 life. Play again.': 'كل خصم يرمي بطاقة أو يخسر 1 من حياته. لعب بطاقة أخرى.',
+  'Long Sip': 'رشفة طويلة', 'Strike 2. Mend 2.': 'ضربة بقوة 2. شفاء 2.',
+  'Night Swarm': 'سرب الليل', 'Strike every enemy for 1. Draw 1.': 'ضربة بقوة 1 على كل الخصوم. سحب 1.',
+  'Hex': 'لعنة', "The target's next strike card does no damage. Play again.": 'بطاقة الضرب القادمة للهدف لا تسبب ضررًا. لعب بطاقة أخرى.',
+  'Bitter Brew': 'شراب مرّ', 'Move 2 life from the healthiest enemy to you.': 'نقل 2 من حياة أكثر الخصوم صحة إليك.',
+  'Unfinished Tune': 'لحن لم يكتمل', 'You cannot drop below 1 life until your next turn. Draw 1.': 'لا تنزل حياتك تحت 1 حتى دورك القادم. سحب 1.',
+  'Grave Song': 'أغنية القبور', 'Play a basic card from any discard pile. If there is none, draw 2.': 'لعب بطاقة عادية من أي كومة مرمية. إن لم توجد، سحب 2.',
+  'Overwind': 'شد النابض', 'Play 2 more cards. Skip your next draw.': 'لعب بطاقتين إضافيتين. لا سحب في دورك القادم.',
+  'Ram': 'صدمة', 'Gain 1 ward, then strike for your ward total.': 'درع +1، ثم ضربة بقوة مجموع درعك.',
+  'Snuff': 'إخماد', 'The torch loses 2. Strike 2, or 4 if the torch is out.': 'تنقص الشعلة 2. ضربة بقوة 2، أو 4 إن كانت الشعلة منطفئة.',
+  'Trade Places': 'تبادل الأماكن', 'Swap ward with an enemy. Play again.': 'مبادلة الدرع مع خصم. لعب بطاقة أخرى.',
+  'Short Fuse': 'فتيل قصير', 'Stick a bomb on an enemy. They lose 3 life at the start of their next turn. Play again.': 'لصق قنبلة على خصم، فيخسر 3 من حياته في بداية دوره القادم. لعب بطاقة أخرى.',
+  'Scatter Shot': 'شظايا متناثرة', 'Strike every enemy for 2.': 'ضربة بقوة 2 على كل الخصوم.',
+  'Falcon Dive': 'انقضاض الصقر', 'Strike 2, ignoring ward. Play again.': 'ضربة بقوة 2 تتجاهل الدرع. لعب بطاقة أخرى.',
+  'Mirage': 'سراب', 'Gain 1 ward, plus 1 for each enemy. Draw 1.': 'درع +1، و+1 عن كل خصم. سحب 1.',
+  'Second Helping': 'طبق ثانٍ', 'Mend 1 for each card left in your hand, up to 4.': 'شفاء 1 عن كل بطاقة باقية في يدك، حتى 4.',
+  'Full Belly': 'بطن ممتلئ', 'Strike for a third of your life, rounded up.': 'ضربة بقوة ثلث حياتك، مع التقريب للأعلى.',
+  'Shatter': 'تحطيم', "Destroy an enemy's ward. Strike 2, plus 1 for every 2 ward destroyed.": 'تدمير درع خصم. ضربة بقوة 2، و+1 عن كل نقطتي درع دُمّرتا.',
+  'Cold Snap': 'موجة برد', 'Strike 2. The target can play only one card on their next turn.': 'ضربة بقوة 2. لا يلعب الهدف إلا بطاقة واحدة في دوره القادم.',
+  'Undertow': 'تيار ساحب', 'Strike 2. The target discards a random card.': 'ضربة بقوة 2. يرمي الهدف بطاقة عشوائية.',
+  'Rising Tide': 'مدّ صاعد', 'Strike 2, plus 1 for every 4 cards in your discard pile, up to 5.': 'ضربة بقوة 2، و+1 عن كل 4 بطاقات في كومتك المرمية، حتى 5.',
+  'Both Hit It': 'ضربة من كليهما', 'Strike 2, twice.': 'ضربتان، كل منهما بقوة 2.',
+  'Swap Seats': 'تبديل المقاعد', 'Discard your hand, then draw that many cards plus 1. Play again.': 'رمي كل بطاقات يدك، ثم سحب العدد نفسه +1. لعب بطاقة أخرى.',
+
+  // Major powers
+  'Pit of Cinders': 'حفرة الرماد', 'Strike every enemy for 3. Lose 1 life for each enemy.': 'ضربة بقوة 3 على كل الخصوم. خسارة 1 من حياتك عن كل خصم.',
+  'Oath Unbroken': 'عهد لا ينكسر', 'Mend 4. Gain 4 ward.': 'شفاء 4. درع +4.',
+  'The Big Score': 'الغنيمة الكبرى', "Take a random card from every enemy's hand, then play one of them.": 'أخذ بطاقة عشوائية من يد كل خصم، ثم لعب واحدة منها.',
+  'Stormfall': 'هطول الصواعق', 'Six sparks of 1 damage hit random enemies and ignore ward.': 'ست شرارات بقوة 1 تصيب خصومًا عشوائيين وتتجاهل الدرع.',
+  'Heart of the Wild': 'قلب البرية', 'Wolf Shape and Stag Shape are both active for the rest of the match. Play again.': 'هيئتا الذئب والأيل فعّالتان معًا حتى نهاية المباراة. لعب بطاقة أخرى.',
+  'One Perfect Arrow': 'السهم المثالي', 'Strike one enemy for 5, ignoring ward.': 'ضربة بقوة 5 على خصم واحد تتجاهل الدرع.',
+  'Bridge Breaker': 'محطم الجسور', 'Destroy all enemy ward, then strike every enemy for 2.': 'تدمير دروع كل الخصوم، ثم ضربة بقوة 2 على كل منهم.',
+  'Crimson Hour': 'الساعة القرمزية', 'Strike every enemy for 2. Mend 1 for each one hurt.': 'ضربة بقوة 2 على كل الخصوم. شفاء 1 عن كل خصم تأذّى.',
+  'The Bog Remembers': 'المستنقع لا ينسى', 'Every enemy loses 1 life at the start of their next 3 turns.': 'يخسر كل خصم 1 من حياته في بداية أدواره الثلاثة القادمة.',
+  'Encore of the Dead': 'عودة الأموات', 'When your Fury is full and you would fall, return at 4 life instead. This happens by itself.': 'إن كان غضبك مكتملًا وكنت على وشك السقوط، تعود حياتك إلى 4. يحدث هذا تلقائيًا.',
+  'Full Steam': 'أقصى طاقة', 'Gain 3 ward, then strike one enemy for your ward total.': 'درع +3، ثم ضربة على خصم واحد بقوة مجموع درعك.',
+  'Lights Out': 'إطفاء الأنوار', 'Put out the torch. Strike every enemy for 2.': 'إطفاء الشعلة. ضربة بقوة 2 على كل الخصوم.',
+  'Chain Reaction': 'تفاعل متسلسل', 'Every enemy loses 2 life, or 4 if they carry a bomb. The bombs are used up.': 'يخسر كل خصم 2 من حياته، أو 4 إن كان يحمل قنبلة. تُستهلك القنابل.',
+  'Sandstorm': 'عاصفة رملية', 'Strike every enemy for 1. Each discards a random card and skips their next draw.': 'ضربة بقوة 1 على كل الخصوم. يرمي كل منهم بطاقة عشوائية ولا يسحب في دوره القادم.',
+  'The Grand Feast': 'الوليمة الكبرى', 'Mend 5. Draw 3.': 'شفاء 5. سحب 3.',
+  'The Long Winter': 'الشتاء الطويل', 'Gain 2 ward. Strike every enemy for 2. They can play only one card on their next turn.': 'درع +2. ضربة بقوة 2 على كل الخصوم. لا يلعب كل منهم إلا بطاقة واحدة في دوره القادم.',
+  'Down With the Ship': 'الغرق مع السفينة', 'Every enemy loses 3 life. Then you lose 2 life.': 'يخسر كل خصم 3 من حياته، ثم تخسر 2 من حياتك.',
+  'Out of the Coat': 'الخروج من المعطف', 'Draw 2. Play 3 more cards.': 'سحب 2. لعب 3 بطاقات إضافية.',
+
+  // Card effects and states
+  'Strike {x}': 'ضربة {x}', 'Ward {x}': 'درع {x}', 'Mend {x}': 'شفاء {x}', 'Draw {x}': 'سحب {x}', 'Play again': 'لعب بطاقة أخرى',
+  'Smoke': 'دخان', 'Cannot fall': 'لا سقوط', 'Regrow {x}': 'تجدد {x}', 'Hexed': 'تحت اللعنة', 'No draw': 'بلا سحب', 'Bog {x}': 'مستنقع {x}', 'Bomb': 'قنبلة', 'Frozen': 'تجمّد',
+
+  // What happened
+  '{h} unleashes {c}!': '{h}: إطلاق {c}!', '{h} loses {x} life.': '{h}: خسارة {x} من الحياة.', '{h} falls.': '{h}: سقوط.', '{h} is the last one standing.': 'آخر الصامدين: {h}.',
+  "The hex swallows {h}'s strike.": '{h}: اللعنة تبتلع الضربة.', "The strike passes through {h}'s smoke.": '{h}: الضربة تمر عبر الدخان.', "{h}'s ward blocks {x}.": '{h}: الدرع يصد {x}.',
+  'The song calls up {c}.': 'الأغنية تستدعي {c}.', 'The torch goes out. The dark takes 1 life each turn.': 'انطفأت الشعلة. الظلام يأخذ 1 من الحياة كل دور.',
+  '{h} discards {c}.': '{h}: رمي {c}.', '{h} plays {c} on {t}.': '{h}: لعب {c} على {t}.', '{h} plays {c}.': '{h}: لعب {c}.',
+
+  // Help
+  'How to play': 'طريقة اللعب', 'Got it': 'فهمت', 'Goal': 'الهدف',
+  'Everyone starts with 12 life and 3 cards. On your turn you draw 1 card, then play 1 card. The last hero standing wins.': 'يبدأ الجميع بـ 12 من الحياة و3 بطاقات. في دورك تسحب بطاقة ثم تلعب بطاقة. يفوز آخر بطل صامد.',
+  'Strike': 'ضربة', 'Deals damage to an enemy.': 'تسبب ضررًا لخصم.', 'Ward': 'درع', 'Stays with you and blocks damage until it is used up.': 'يبقى معك ويصد الضرر حتى ينفد.',
+  'Mend': 'شفاء', 'Heals you, up to 12 life.': 'يعيد حياتك، حتى 12.',
+  'The torch': 'الشعلة', 'Loses 1 each round. Once it is out, everyone loses 1 life at the start of their turn, and ward does not help.': 'تنقص 1 كل جولة. عند انطفائها يخسر كل لاعب 1 من حياته في بداية دوره، ولا يفيد الدرع.',
+  'Fury': 'الغضب', 'Fills by 1 for each damage you deal and each life you lose. At 8, your major power is ready. Use it in place of a card, once per match.': 'يزداد 1 مع كل ضرر تسببه وكل حياة تخسرها. عند 8 تصبح قوتك الكبرى جاهزة، وتُستخدم بدل بطاقة، مرة واحدة في المباراة.',
+  'Away players': 'اللاعبون الغائبون', 'If someone disconnects for 30 seconds, or takes longer than 2 minutes on a turn, the computer plays for them.': 'إذا انقطع اتصال لاعب 30 ثانية، أو تجاوز دوره دقيقتين، يلعب الكمبيوتر بدلًا منه.',
+
+  // Home and lobby
+  'Last Torch': 'الشعلة الأخيرة', 'Eighteen heroes, one dying light. Outlast your friends in a quick card brawl for 2 to 4 players.': 'ثمانية عشر بطلًا وضوء واحد يخبو. اصمد أكثر من أصدقائك في نزال بطاقات سريع من 2 إلى 4 لاعبين.',
+  'Your name': 'اسمك', 'Room code': 'رمز الغرفة', 'Join room': 'دخول الغرفة', 'Create a room': 'إنشاء غرفة', 'Leave': 'خروج',
+  'Your hero': 'بطلك', 'Choose your hero': 'اختيار البطل', 'Taken by {name}': 'محجوز: {name}', 'Room {code}': 'الغرفة {code}', 'Send this link to your friends:': 'أرسل هذا الرابط إلى أصدقائك:',
+  'Invite link': 'رابط الدعوة', 'Copy invite link': 'نسخ رابط الدعوة', 'Invite link copied.': 'تم نسخ رابط الدعوة.', 'Select the link and copy it.': 'حدد الرابط ثم انسخه.',
+  'This link works for people on the same Wi-Fi.': 'يعمل هذا الرابط لمن هم على شبكة الواي فاي نفسها.', 'Players ({x} of 4)': 'اللاعبون ({x} من 4)',
+  'you': 'أنت', 'Random hero': 'بطل عشوائي', 'Disconnected': 'غير متصل', 'Choosing…': 'جارٍ الاختيار…', 'Computer': 'الكمبيوتر',
+  'Add computer': 'إضافة كمبيوتر', 'Remove computer': 'إزالة كمبيوتر', 'Start match': 'بدء المباراة', 'Waiting for the host to start.': 'في انتظار أن يبدأ المضيف.',
+  'You need at least one more player.': 'تحتاج الغرفة إلى لاعب آخر على الأقل.', 'Everyone needs to choose a hero.': 'على الجميع اختيار بطل.', 'Major power': 'القوة الكبرى',
+
+  // The table
+  'Power': 'قوة خاصة', 'You': 'أنت', '{name} (away)': '{name} (غائب)', 'Life': 'الحياة', 'Cards in hand': 'البطاقات في اليد', 'Fallen': 'سقوط', 'Major power used': 'استُخدمت القوة الكبرى', 'Fury: {x} of 8': 'الغضب: {x} من 8',
+  'You are the last one standing. You win!': 'أنت آخر الصامدين. لقد فزت!', '{h} wins the match.': 'الفائز بالمباراة: {h}.', 'Pay the toll: choose a card to discard, or lose 1 life.': 'دفع الرسوم: اختر بطاقة لرميها، أو اخسر 1 من حياتك.',
+  'Choose an enemy for {c}.': 'اختر خصمًا: {c}.', 'Play one of the stolen cards.': 'العب إحدى البطاقات المسروقة.', 'Your turn. Play a card.': 'دورك. العب بطاقة.', 'Your turn. Cards you can play: {x}.': 'دورك. بطاقات يمكنك لعبها: {x}.',
+  'Your hand is empty. Use your major power or end your turn.': 'يدك فارغة. استخدم قوتك الكبرى أو أنهِ دورك.', 'You have fallen.': 'لقد سقطت.', 'Waiting for {h} to pay the toll.': 'في انتظار دفع الرسوم: {h}.', "{h}'s turn.": 'الدور الآن: {h}.',
+  'light left': 'ضوء باقٍ', 'dark: lose 1 life a turn': 'ظلام: خسارة 1 كل دور', 'Rounds of light left': 'جولات الضوء الباقية', 'Lose 1 life': 'خسارة 1 من الحياة', 'Cancel': 'إلغاء', 'End turn': 'إنهاء الدور',
+  'New match': 'مباراة جديدة', 'Waiting for the host.': 'في انتظار المضيف.', 'Used': 'مستخدمة', 'Ready to use': 'جاهزة للاستخدام', 'Ready at 8 Fury ({x} now)': 'تجهز عند 8 غضب (الآن {x})', 'Your hand': 'يدك',
+  'What happened': 'ما حدث', 'Choose a card to call up': 'اختر بطاقة لاستدعائها', 'Leave this match? The computer will play your hero.': 'هل تريد الخروج من المباراة؟ سيلعب الكمبيوتر ببطلك.',
+
+  'Turn sound on': 'تشغيل الصوت', 'Turn sound off': 'كتم الصوت',
+
+  // Problems
+  'Could not reach the server. Check your connection.': 'تعذر الوصول إلى الخادم. تحقق من اتصالك.', 'Connection lost. Reconnecting…': 'انقطع الاتصال. جارٍ إعادة الاتصال…', 'That room has ended.': 'انتهت هذه الغرفة.',
+  'The match is over.': 'انتهت المباراة.', 'It is not your turn.': 'ليس دورك الآن.', 'Pay the toll first.': 'ادفع الرسوم أولًا.', 'That card is not in your hand.': 'هذه البطاقة ليست في يدك.',
+  'Choose a card from a discard pile.': 'اختر بطاقة من كومة مرمية.', 'Unknown move.': 'حركة غير معروفة.', 'Your major power is not ready.': 'قوتك الكبرى ليست جاهزة.', 'Choose an enemy.': 'اختر خصمًا.',
+  'Enter your name.': 'أدخل اسمك.', 'The server is full. Try again later.': 'الخادم ممتلئ. حاول لاحقًا.', 'That room does not exist. Check the code.': 'هذه الغرفة غير موجودة. تحقق من الرمز.',
+  'That match has already started.': 'بدأت هذه المباراة بالفعل.', 'That room is full.': 'هذه الغرفة ممتلئة.', 'You are not in this room.': 'لست في هذه الغرفة.', 'The match has already started.': 'بدأت المباراة بالفعل.',
+  'Only the host can do that.': 'المضيف فقط يمكنه فعل ذلك.', 'Unknown hero.': 'بطل غير معروف.', 'Someone already took that hero.': 'هذا البطل محجوز.', 'The room is full.': 'الغرفة ممتلئة.',
+  'There is no computer player to remove.': 'لا يوجد لاعب كمبيوتر لإزالته.', 'You need at least 2 players.': 'يلزم لاعبان على الأقل.', 'Everyone needs to choose a hero first.': 'على الجميع اختيار بطل أولًا.',
+  'The match is not over yet.': 'لم تنتهِ المباراة بعد.', 'The match has not started.': 'لم تبدأ المباراة.', 'Too many open tabs for this seat.': 'علامات تبويب كثيرة مفتوحة لهذا المقعد.',
+  'That request is too large.': 'الطلب كبير جدًا.', 'That request is not valid.': 'الطلب غير صالح.', 'Something went wrong on the server.': 'حدث خطأ في الخادم.',
+};
