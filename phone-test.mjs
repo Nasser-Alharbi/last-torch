@@ -20,6 +20,7 @@ async function play(d, { url, lang = 'en', bots = 1, teams = 0, tag, seconds = 6
   await tap(`document.querySelector('.btn.go')`); await until(`!!${btn('add')}`);
   for (let i = 1; i <= bots; i++) { await tap(btn('add')); await until(`document.querySelectorAll('.seat').length > ${i}`); }
   if (teams) { await tap(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === '${teams}')`); await sleep(600); }
+  if (await d.js(`document.querySelectorAll('.seat').length`) <= bots) throw new Error('could not fill the room: ' + out.problems.join(' | '));
   await tap(`document.querySelectorAll('.hero')[3]`); await sleep(500); await d.js(`(scrollTo(0, 0), 1)`); await sleep(300); await d.shot(tag + '-3-room');
   await tap(btn('start')); await until(`!!document.querySelector('.table')`);
   const st = () => d.js(`({ over: !!document.querySelector('.awards') || !!document.querySelector('.mid .btn.go'), mine: !!${btn('end')} && !document.querySelector('.moment'), cards: document.querySelectorAll('.play > .hand button:not(:disabled)').length, aim: document.querySelectorAll('.aim').length, fallen: !!document.querySelector('.me.dead') })`);
@@ -45,27 +46,33 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 const [kind, udid] = process.argv.slice(2), url = 'https://last-torch.onrender.com';
 mkdirSync('shots', { recursive: true });
-let d, close, turnPhone;
+let d, close, turnPhone, fresh = async () => {};
+const log = (...x) => console.log(new Date().toISOString().slice(14, 19), ...x);
 if (kind === 'ios') { // Apple's safaridriver speaks plain WebDriver
-  const call = async (method, path, body) => { const r = await (await fetch('http://localhost:4444' + path, { method, body: body && JSON.stringify(body), headers: { 'Content-Type': 'application/json' } })).json(); if (r.value?.error) throw new Error(r.value.error + ': ' + r.value.message); return r.value; };
+  const call = async (method, path, body) => { const r = await (await fetch('http://localhost:4444' + path, { signal: AbortSignal.timeout(path === '/session' ? 100000 : 30000), method, body: body && JSON.stringify(body), headers: { 'Content-Type': 'application/json' } })).json(); if (r.value?.error) throw new Error(r.value.error + ': ' + r.value.message); return r.value; };
   const open = () => call('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'Safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': udid } } });
   let s;
   for (let i = 1; !s; i++) try { s = await open(); } catch (e) { // Safari can be slow to answer right after the phone starts
     execFileSync('xcrun', ['simctl', 'io', udid, 'screenshot', `shots/ios-0-try${i}.png`], { stdio: 'ignore' });
-    if (i === 4) throw e; console.log('try', i, e.message.slice(0, 80)); execFileSync('xcrun', ['simctl', 'launch', udid, 'com.apple.mobilesafari']); await sleep(5000);
+    if (i === 4) throw e; log('try', i, e.message.slice(0, 120)); execFileSync('xcrun', ['simctl', 'launch', udid, 'com.apple.mobilesafari']); await sleep(5000);
   }
   console.log(JSON.stringify(s.capabilities));
   const p = '/session/' + s.sessionId, js = code => call('POST', p + '/execute/sync', { script: 'return ' + code, args: [] }), id = e => Object.values(e)[0];
   d = { go: async u => { await call('POST', p + '/url', { url: 'about:blank' }); await call('POST', p + '/url', { url: u }); }, js,
     tap: async e => { const el = await js(e); if (!el) throw new Error('gone'); await call('POST', `${p}/element/${id(el)}/click`, {}); },
     type: async t => call('POST', `${p}/element/${id(await js(`document.querySelector('input')`))}/value`, { text: t }),
-    shot: async n => { execFileSync('xcrun', ['simctl', 'io', udid, 'screenshot', `shots/${n}.png`], { stdio: 'ignore' }); execFileSync('sips', ['-Z', '1100', `shots/${n}.png`], { stdio: 'ignore' }); } };
+    shot: async n => { log(n); execFileSync('xcrun', ['simctl', 'io', udid, 'screenshot', `shots/${n}.png`], { stdio: 'ignore', timeout: 30000 }); execFileSync('sips', ['-Z', '1100', `shots/${n}.png`], { stdio: 'ignore' }); } };
   close = () => call('DELETE', p);
 } else {
   const { _android } = await import('playwright');
-  const [device] = await _android.devices(), context = await device.launchBrowser({ viewport: null, hasTouch: true }), page = await context.newPage();
-  page.on('pageerror', e => console.log('PAGE ERROR', e.message));
-  d = { go: async u => { await page.goto('about:blank'); await page.goto(u); }, js: c => page.evaluate(c), tap: async e => (await page.evaluateHandle(e)).asElement().tap({ timeout: 2500 }), type: t => page.keyboard.type(t), shot: n => device.screenshot({ path: `shots/${n}.png` }) };
+  let device, context, page;
+  fresh = async () => { // a new Chrome for every game
+    await context?.close().catch(() => {}); await device?.close().catch(() => {});
+    [device] = await _android.devices(); context = await device.launchBrowser({ viewport: null, hasTouch: true }); page = await context.newPage();
+    page.on('pageerror', e => log('PAGE ERROR', e.message)); page.on('crash', () => log('PAGE CRASHED'));
+  };
+  await fresh();
+  d = { go: async u => { await page.goto('about:blank'); await page.goto(u); }, js: c => page.evaluate(c), tap: async e => (await page.evaluateHandle(e)).asElement().tap({ timeout: 2500 }), type: t => page.keyboard.type(t), shot: n => log(n) ?? device.screenshot({ path: `shots/${n}.png` }) };
   turnPhone = async side => { await device.shell(`settings put system accelerometer_rotation 0; settings put system user_rotation ${side ? 1 : 0}`); await sleep(2500); };
   close = async () => { await context.close(); await device.close(); };
 }
@@ -74,7 +81,7 @@ const games = [{ tag: kind + '-en-5p', bots: 4, seconds: 50 }, { tag: kind + '-a
 if (turnPhone) games.push({ tag: kind + '-side-en-4p', bots: 3, seconds: 50, side: true });
 let bad = 0;
 for (const { side, ...game } of games) {
-  if (side) await turnPhone(true);
+  await fresh().catch(e => log('could not reopen', e.message)); if (side) await turnPhone(true);
   const r = await play(d, { url, ...game }).catch(e => ({ tag: game.tag, crashed: String(e.stack).slice(0, 600) }));
   r.has = await d.js(`({ sound: typeof AudioContext, vibrate: typeof navigator.vibrate, popover: 'popover' in HTMLElement.prototype, browser: navigator.userAgent })`).catch(() => null);
   if (r.crashed) { bad++; await d.shot(game.tag + '-crash').catch(() => {}); }

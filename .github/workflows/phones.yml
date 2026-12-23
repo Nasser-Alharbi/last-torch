@@ -3,7 +3,8 @@ on: { push: { branches: [phone-test] } }
 permissions: { contents: read }
 jobs:
   iphone:
-    runs-on: macos-latest
+    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-latest] } }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -15,14 +16,17 @@ jobs:
           xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" | tail -1
           sudo safaridriver --enable
           open -a Simulator --args -CurrentDeviceUDID "$ID"
-          xcrun simctl launch "$ID" com.apple.mobilesafari; sleep 25
+          xcrun simctl launch "$ID" com.apple.mobilesafari; sleep 20
+          mkdir -p shots; xcrun simctl openurl "$ID" https://last-torch.onrender.com; sleep 25
+          xcrun simctl io "$ID" screenshot shots/ios-0-open.png
       - name: Play
+        timeout-minutes: 13
         run: |
-          safaridriver -p 4444 & sleep 3
+          safaridriver -p 4444 > driver.log 2>&1 & sleep 3
           node phone-test.mjs ios "$ID"
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: iphone, path: shots, if-no-files-found: ignore }
+        with: { name: 'iphone-${{ matrix.os }}', path: shots, if-no-files-found: ignore }
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -41,14 +45,16 @@ jobs:
           ADB="$ANDROID_HOME/platform-tools/adb"
           timeout 300 "$ADB" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
           "$ADB" shell settings put secure show_ime_with_hard_keyboard 1
+          "$ADB" shell pm grant com.android.chrome android.permission.POST_NOTIFICATIONS
           "$ADB" shell dumpsys package com.android.chrome | grep versionName | head -1
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
       - name: Play
+        timeout-minutes: 13
         run: |
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i --no-save --no-package-lock playwright@1.66.1 >/dev/null
           node phone-test.mjs android
       - if: always()
-        run: tail -5 emulator.log
+        run: tail -5 emulator.log; adb logcat -d -b crash | tail -40; adb logcat -d | grep -iE 'lowmemorykiller|has died|ANR in|force stopping.*chrome' | tail -15
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: android, path: shots, if-no-files-found: ignore }
