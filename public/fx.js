@@ -68,6 +68,20 @@ const SOUNDS = {
   turn() { tone(392, 392, 0.4, { gain: 0.2 }); tone(587, 587, 0.55, { gain: 0.18, wait: 0.12 }); },
   fall() { tone(120, 32, 0.9, { type: 'triangle', gain: 0.8 }); hiss(500, 80, 0.7, { type: 'lowpass', gain: 0.6 }); },
   major() { tone(50, 140, 0.8, { type: 'sawtooth', gain: 0.22 }); hiss(200, 4500, 0.75, { gain: 0.4 }); tone(160, 38, 0.8, { type: 'triangle', gain: 0.9, wait: 0.7 }); hiss(2500, 120, 0.7, { type: 'lowpass', gain: 0.7, wait: 0.7 }); },
+  earn() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, f, 0.5, { type: 'triangle', gain: 0.2, wait: i * 0.07 })); hiss(5000, 9000, 0.6, { gain: 0.08, wait: 0.2 }); },
+  slap() { hiss(2600, 700, 0.09, { gain: 0.9 }); tone(420, 130, 0.12, { type: 'square', gain: 0.18 }); tone(880, 620, 0.18, { gain: 0.15, wait: 0.12 }); },
+  pick() { tone(620, 760, 0.06, { gain: 0.15 }); },
+  pop() { tone(420, 940, 0.09, { gain: 0.25 }); },
+  heart() { for (const wait of [0, 0.22, 0.9, 1.12]) tone(72, 44, 0.18, { type: 'triangle', gain: 0.8, wait }); },
+  // One sound per kind of power
+  fire() { hiss(500, 2600, 0.5, { gain: 0.5, q: 0.7 }); tone(95, 48, 0.5, { type: 'sawtooth', gain: 0.16 }); },
+  ice() { [2093, 2637, 3136, 3951].forEach((f, i) => tone(f, f * 0.97, 0.35, { type: 'triangle', gain: 0.1, wait: i * 0.05 })); hiss(7000, 3000, 0.3, { gain: 0.2 }); },
+  storm() { hiss(7000, 300, 0.16, { gain: 0.9, q: 0.4 }); tone(85, 32, 0.9, { type: 'triangle', gain: 0.8, wait: 0.08 }); hiss(400, 80, 0.8, { type: 'lowpass', gain: 0.6, wait: 0.1 }); },
+  shadow() { tone(140, 62, 0.6, { type: 'sawtooth', gain: 0.14 }); tone(148, 66, 0.6, { type: 'sawtooth', gain: 0.14 }); hiss(300, 1300, 0.55, { gain: 0.3 }); },
+  nature() { [196, 294, 392].forEach((f, i) => tone(f, f * 0.96, 0.22, { type: 'triangle', gain: 0.35, wait: i * 0.07 })); hiss(900, 1800, 0.3, { gain: 0.15 }); },
+  steel() { for (const f of [620, 930, 1487, 2210]) tone(f, f * 0.99, 0.6, { type: 'triangle', gain: 0.13 }); hiss(4200, 2200, 0.06, { gain: 0.5 }); },
+  wind() { hiss(400, 3200, 0.35, { gain: 0.45, q: 2 }); hiss(3200, 500, 0.4, { gain: 0.35, q: 2, wait: 0.3 }); },
+  odd() { [440, 587, 494, 740].forEach((f, i) => tone(f, f * 1.12, 0.12, { type: 'square', gain: 0.1, wait: i * 0.09 })); },
   dark() { hiss(3000, 90, 1.3, { type: 'lowpass', gain: 0.6 }); tone(220, 55, 1.4, { gain: 0.35 }); },
   win() { [[294, 0], [440, 0.16], [392, 0.32], [587, 0.48], [740, 0.48], [880, 0.72]].forEach(([f, wait]) => tone(f, f, 0.7, { type: 'triangle', gain: 0.22, wait })); },
   lose() { [[294, 0], [247, 0.28], [185, 0.56]].forEach(([f, wait]) => tone(f, f * 0.97, 0.8, { type: 'triangle', gain: 0.28, wait })); },
@@ -82,7 +96,7 @@ canvas.id = 'sparks';
 canvas.setAttribute('aria-hidden', 'true');
 document.body.append(canvas);
 const pen = canvas.getContext('2d');
-let sparks = [], last = 0;
+let sparks = [], bolts = [], last = 0;
 
 const middle = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 
@@ -93,6 +107,41 @@ export function burst(el, color, { count = 26, speed = 230, rise = 0, size = 3 }
     const angle = Math.random() * Math.PI * 2, v = speed * (0.3 + Math.random() * 0.7);
     sparks.push({ x, y, vx: Math.cos(angle) * v, vy: Math.sin(angle) * v - rise, pull: rise ? -40 : 380, age: 0, life: 0.5 + Math.random() * 0.6, size: size * (0.5 + Math.random()), color });
   }
+}
+
+/** What each hero's powers are made of: it picks their sound, their particles and the pattern on their cards. */
+export const THEME = { brakka: 'fire', juniper: 'fire', hob: 'fire', hild: 'ice', pike: 'ice', maelis: 'storm', gloam: 'shadow', wren: 'shadow', sorrel: 'shadow',
+  mossback: 'nature', tobin: 'nature', grusk: 'nature', oswin: 'steel', ferrum: 'steel', zahra: 'wind', ilka: 'wind', clatter: 'odd', nub: 'odd' };
+const PULL = { fire: -160, ice: 120, shadow: -30, nature: 200, steel: 420, wind: 0, odd: 300 };
+
+/** Power flows from one panel to another: lightning for storms, a stream of particles for everything else. */
+export function beam(from, to, color, theme) {
+  if (!from || !to || from === to || still.matches) return;
+  const [x, y] = middle(from), [tx, ty] = middle(to);
+  if (theme === 'storm') {
+    const points = Array.from({ length: 11 }, (_, i) => { const k = i / 10, off = i % 10 ? 46 : 0; return [x + (tx - x) * k + (Math.random() - 0.5) * off, y + (ty - y) * k + (Math.random() - 0.5) * off]; });
+    bolts.push({ points, color, age: 0, life: 0.4 });
+    return burst(to, '#eaf0ff', { count: 24, speed: 260 });
+  }
+  for (let i = 0; i < 46; i++) {
+    const k = i / 46, side = Math.sin(k * 9) * (theme === 'wind' ? 26 : 8);
+    sparks.push({ x: x + (tx - x) * k * 0.4 + side, y: y + (ty - y) * k * 0.4 + side, vx: (tx - x) * 1.5 + (Math.random() - 0.5) * 70, vy: (ty - y) * 1.5 + (Math.random() - 0.5) * 70,
+      pull: PULL[theme], age: 0, life: 0.35 + Math.random() * 0.35, size: theme === 'ice' ? 3 : 2 + Math.random() * 3, color: i % 4 ? color : '#fff4d8' });
+  }
+}
+
+/** Confetti for the winner. */
+export function confetti(colors) {
+  if (still.matches) return;
+  for (let i = 0; i < 160; i++) sparks.push({ x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * 0.6, vx: (Math.random() - 0.5) * 60, vy: 120 + Math.random() * 120, pull: 40, age: 0, life: 3 + Math.random() * 1.5, size: 2.5 + Math.random() * 3, color: colors[i % colors.length] });
+}
+
+/** A coloured flash over the whole page, for the heaviest hits. */
+export function flash(color) {
+  if (still.matches) return;
+  const el = overlay('flash', 0, 0, 380);
+  el.style.background = color;
+  el.animate([{ opacity: 0.38 }, { opacity: 0 }], { duration: 380, fill: 'forwards' });
 }
 
 function frame(now) {
@@ -120,6 +169,17 @@ function frame(now) {
     pen.arc(s.x, s.y, s.size, 0, 7);
     pen.fill();
   }
+  bolts = bolts.filter(b => (b.age += dt) < b.life);
+  for (const b of bolts) {
+    pen.globalAlpha = Math.random() * 0.5 + 0.5 * (1 - b.age / b.life);
+    for (const [width, color] of [[9, b.color], [3, '#fff']]) {
+      pen.lineWidth = width;
+      pen.strokeStyle = color;
+      pen.beginPath();
+      b.points.forEach(([px, py]) => pen.lineTo(px, py));
+      pen.stroke();
+    }
+  }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -138,11 +198,13 @@ function overlay(cls, x, y, ms, content = '') {
   return el;
 }
 
-export function number(panel, text, color) {
+export function number(panel, text, color, big = 1) {
   const face = panel?.querySelector('.face');
   if (!face) return;
   const [x, y] = middle(face);
-  overlay('float', x + (Math.random() - 0.5) * 30, y, 1300, text).style.color = color;
+  const el = overlay('float', x + (Math.random() - 0.5) * 30, y, 1300, text);
+  el.style.color = color;
+  el.style.fontSize = 2 + big * 0.3 + 'rem';
 }
 
 export function shake(el, size = 7) {

@@ -2,15 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { hasPicture } from './public/pictures.js';
-import { AR, WORDS, FX, HELP } from './public/text.js';
-import { HEROES, CARDS, POWERS, MAJORS, MAX_LIFE, FURY, newGame, apply, view, bot, actor, Illegal } from './game.js';
+import { AR, WORDS, FX, HELP, SAY, LINES, TEAMS } from './public/text.js';
+import { HEROES, CARDS, MAJOR_CARD, POWERS, MAJORS, MAX_LIFE, FURY, newGame, targets, apply, view, bot, actor, Illegal } from './game.js';
 
 const id = (hero, name) => { const i = CARDS.findIndex(c => c.hero === hero && c.name === name); assert.ok(i >= 0, name); return i; };
 
 /** A game where seat 0 is about to act, holding only the named cards. */
 function table(heroes, ...names) {
   const g = newGame(heroes);
-  Object.assign(g, { turn: 0, plays: 1, torch: 10, pending: [], only: null });
+  Object.assign(g, { turn: 0, plays: 1, torch: 10, only: null });
   for (const p of g.players) Object.assign(p, { life: 10, ward: 0, fury: 0, fx: {} });
   for (const p of g.players) p.deck.push(...p.hand.splice(3)); // whoever started has already drawn
   const me = g.players[0];
@@ -20,17 +20,18 @@ function table(heroes, ...names) {
   return g;
 }
 const play = (g, name, more = {}) => apply(g, 0, { type: 'play', card: id(g.players[0].hero, name), ...more });
-const major = (g, more = {}) => { g.players[0].fury = FURY; apply(g, 0, { type: 'major', ...more }); };
+const major = (g, more = {}) => { const me = g.players[0]; me.earned = true; me.hand.push(MAJOR_CARD[me.hero]); apply(g, 0, { type: 'play', card: MAJOR_CARD[me.hero], ...more }); };
 const lives = g => g.players.map(p => p.life);
 
-test('each hero has 24 cards', () => {
-  for (const hero in HEROES) assert.equal(CARDS.filter(c => c.hero === hero).length, 24, hero);
+test('each hero has 24 cards and one major power', () => {
+  for (const hero in HEROES) assert.deepEqual([24, 1], [CARDS.filter(c => c.hero === hero && !c.major).length, CARDS.filter(c => c.hero === hero && c.major).length], hero);
 });
 
 test('every card and power has its own name and a picture', () => {
-  const names = [...new Set(CARDS.map(c => c.name)), ...Object.values(MAJORS).map(m => m.name)];
+  const names = [...new Set(CARDS.map(c => c.name))];
   assert.equal(new Set(names).size, names.length);
-  for (const name of names) assert.ok(hasPicture(name), name);
+  assert.equal(names.length, 18 * 9);
+  for (const name of [...names, 'Slipper']) assert.ok(hasPicture(name), name);
 });
 
 test('every piece of text has Arabic, with the same values', () => {
@@ -40,9 +41,9 @@ test('every piece of text has Arabic, with the same values', () => {
   const texts = [
     ...Object.values(HEROES).flatMap(h => [h.name, h.role]), ...CARDS.map(c => c.name),
     ...[...Object.values(POWERS), ...Object.values(MAJORS)].flatMap(p => [p.name, p.text]),
-    ...Object.values(WORDS), ...Object.values(FX), ...HELP.flat(),
+    ...Object.values(WORDS), ...Object.values(FX), ...HELP.flat(), ...SAY, ...TEAMS, ...Object.values(LINES),
     ...quoted(rules, 'say\\(g, (?:t \\? )?'), '{h} plays {c}.',
-    ...[rules, server].flatMap(s => quoted(s, 'need\\([^;]*?, ')), ...quoted(page, '\\b(?:tr|toast)\\('), 'Something went wrong on the server.',
+    ...[rules, server].flatMap(s => quoted(s, '(?:need\\([^;]*?, |new Illegal\\()')), ...quoted(page, '\\b(?:tr|toast)\\('), 'Something went wrong on the server.',
   ];
   assert.ok(texts.length > 300);
   const values = text => [...text.matchAll(/\{\w+\}/g)].map(m => m[0]).sort().join();
@@ -69,7 +70,8 @@ test('illegal moves throw and change nothing', () => {
   bad(0, { type: 'play', card: id('brakka', 'Skull Knock'), target: 1 });
   bad(0, { type: 'play', card: id('brakka', 'Pit Swing') });
   bad(0, { type: 'play', card: id('brakka', 'Pit Swing'), target: 0 });
-  bad(0, { type: 'major' });
+  bad(0, { type: 'play', card: MAJOR_CARD.brakka });
+  bad(0, { type: 'slipper', target: 1 });
   bad(0, { type: 'nonsense' });
   assert.equal(JSON.stringify(g), before);
 });
@@ -150,21 +152,16 @@ test('hero powers', () => {
   g.plays = 2;
   play(g, 'Marked', { target: 1 });
   play(g, 'Loose', { target: 1 });
-  assert.equal(g.players[1].life, 7);
+  assert.equal(g.players[1].life, 6);
   const cards = g.players[1].hand.length;
   play(g, 'Snare', { target: 1 });
-  assert.deepEqual([g.turn, g.players[1].hand.length, g.players[1].life], [1, cards, 4]);
+  assert.deepEqual([g.turn, g.players[1].hand.length, g.players[1].life], [1, cards, 3]);
 
   g = table(['grusk', 'brakka', 'oswin'], 'Regrow', 'Pay the Toll');
   g.plays = 2;
   play(g, 'Regrow');
   play(g, 'Pay the Toll');
-  assert.equal(actor(g), 1);
-  assert.throws(() => apply(g, 0, { type: 'end' }), Illegal);
-  apply(g, 1, { type: 'toll', card: null });
-  const paid = g.players[2].hand[0];
-  apply(g, 2, { type: 'toll', card: paid });
-  assert.deepEqual([g.players[1].life, g.players[2].life, g.players[2].discard.at(-1)], [9, 10, paid]);
+  assert.deepEqual(g.players.slice(1).map(p => p.hand.length), [2, 2]);
   for (const seat of [0, 1, 2]) if (actor(g) === seat) apply(g, seat, { type: 'end' });
   assert.equal(g.players[0].life, 11);
 
@@ -215,16 +212,13 @@ test('hero powers', () => {
 
 test('major powers', () => {
   let g = table(['brakka', 'oswin', 'wren'], 'Pit Swing', 'Skull Knock');
-  g.plays = 2;
   major(g);
-  assert.deepEqual(lives(g), [8, 7, 7]);
-  g.players[0].fury = FURY;
-  assert.throws(() => apply(g, 0, { type: 'major' }), Illegal); // once per match
+  assert.deepEqual(lives(g), [11, 7, 7]);
 
   g = table(['oswin', 'brakka'], 'Rally');
   g.players[0].life = 5;
   major(g);
-  assert.deepEqual([g.players[0].life, g.players[0].ward], [9, 4]);
+  assert.deepEqual([g.players[0].life, g.players[0].ward], [7, 3]);
 
   g = table(['wren', 'brakka', 'oswin'], 'Quick Knife');
   major(g);
@@ -236,7 +230,7 @@ test('major powers', () => {
   g = table(['maelis', 'brakka', 'oswin'], 'Echo');
   g.players[1].ward = g.players[2].ward = 5;
   major(g);
-  assert.equal(g.players[1].life + g.players[2].life, 14);
+  assert.deepEqual([...lives(g), g.players[0].ward], [10, 7, 7, 1]);
 
   g = table(['tobin', 'brakka'], 'Wolf Shape');
   major(g);
@@ -264,15 +258,26 @@ test('major powers', () => {
   for (let i = 0; i < 4; i++) { apply(g, 1, { type: 'end' }); if (actor(g) === 0) apply(g, 0, { type: 'end' }); }
   assert.equal(g.players[1].life, 7);
 
-  g = table(['brakka', 'clatter'], 'Pit Swing');
+  g = table(['brakka', 'clatter'], 'Pit Swing'); // the blow that fills the Fury also earns the card that saves them
   Object.assign(g.players[1], { life: 1, fury: 7 });
   play(g, 'Pit Swing');
-  assert.deepEqual([g.players[1].life, g.players[1].majorUsed, g.over], [4, true, false]);
+  assert.deepEqual([g.players[1].life, g.players[1].earned, g.over], [4, false, false]);
+  g = table(['brakka', 'clatter'], 'Pit Swing'); // whoever stole it is saved instead
+  g.players[1].earned = true;
+  g.players[0].hand.push(MAJOR_CARD.clatter);
+  g.players[0].life = 2;
+  play(g, 'Pit Swing');
+  g.players[1].hand = [id('clatter', 'Shrill Note')];
+  apply(g, 1, { type: 'play', card: g.players[1].hand[0] });
+  assert.deepEqual([g.players[0].life, g.players[1].earned, g.over], [4, false, false]);
 
   g = table(['ferrum', 'brakka'], 'Ram');
   g.players[0].ward = 1;
   major(g);
   assert.equal(g.players[1].life, 6);
+  g = table(['ferrum', 'brakka', 'oswin'], 'Ram');
+  major(g, { target: 1 });
+  assert.deepEqual(lives(g), [10, 7, 8]);
 
   g = table(['gloam', 'brakka', 'oswin'], 'Flicker');
   major(g);
@@ -287,7 +292,7 @@ test('powers and majors of the six newer heroes', () => {
   g = table(['juniper', 'brakka', 'oswin'], 'Lit Match');
   g.players[2].fx.bomb = 3;
   major(g);
-  assert.deepEqual(lives(g), [10, 8, 6]);
+  assert.deepEqual([...lives(g), g.players[0].ward], [10, 7, 5, 2]);
 
   g = table(['zahra', 'brakka', 'oswin'], 'Falcon Dive', 'Mirage');
   g.players[1].ward = 4;
@@ -296,7 +301,7 @@ test('powers and majors of the six newer heroes', () => {
   assert.deepEqual([g.players[1].life, g.players[1].ward, g.players[0].ward, g.players[0].hand.length], [8, 4, 3, 1]);
   g = table(['zahra', 'brakka', 'oswin'], 'Curved Blade');
   major(g);
-  assert.deepEqual([...lives(g), g.players[1].hand.length, g.players[2].hand.length, g.players[2].fx.noDraw], [10, 9, 9, 2, 2, 1]);
+  assert.deepEqual([...lives(g), g.players[1].hand.length, g.players[2].hand.length, g.players[0].ward], [10, 8, 8, 3, 2, 2]); // the next player has drawn for their turn
 
   g = table(['hob', 'brakka'], 'Second Helping', 'Full Belly', 'Hot Soup');
   g.plays = 2;
@@ -307,7 +312,7 @@ test('powers and majors of the six newer heroes', () => {
   g = table(['hob', 'brakka'], 'Hot Soup');
   g.players[0].life = 4;
   major(g);
-  assert.deepEqual([g.players[0].life, g.players[0].hand.length], [9, 4]);
+  assert.deepEqual([g.players[0].life, g.players[0].hand.length], [7, 4]);
 
   g = table(['hild', 'brakka'], 'Shatter');
   g.players[1].ward = 5;
@@ -333,7 +338,7 @@ test('powers and majors of the six newer heroes', () => {
   g = table(['pike', 'brakka', 'oswin'], 'Boat Hook');
   g.players[1].ward = 5;
   major(g);
-  assert.deepEqual(lives(g), [9, 7, 7]);
+  assert.deepEqual(lives(g), [12, 7, 7]);
 
   g = table(['nub', 'brakka'], 'Swap Seats', 'Both Hit It', 'Ankle Bite');
   g.plays = 2;
@@ -344,7 +349,7 @@ test('powers and majors of the six newer heroes', () => {
   assert.deepEqual([g.players[0].hand.length, g.turn], [2, 0]);
   g = table(['nub', 'brakka'], 'Ankle Bite');
   major(g);
-  assert.deepEqual([g.players[0].hand.length, g.plays], [3, 3]);
+  assert.deepEqual([g.players[0].hand.length, g.plays], [3, 1]);
 });
 
 test('the last hero standing wins', () => {
@@ -356,7 +361,8 @@ test('the last hero standing wins', () => {
 
 test('a card is drawn before every turn, and 5 after your last card', () => {
   const start = newGame(['brakka', 'oswin', 'wren']);
-  assert.ok(start.players.every(p => p.hand.length === 3)); // the starter was dealt 2 and has drawn
+  assert.ok(start.players.every(p => p.hand.length === (p.seat === start.turn ? 6 : 5)));
+  assert.ok(start.players.every(p => p.ward === (p.seat === start.turn ? 0 : 1)));
   const g = table(['brakka', 'oswin'], 'Scarred Hide');
   play(g, 'Scarred Hide');
   assert.equal(g.players[0].hand.length, 5);
@@ -383,7 +389,7 @@ test('the third power of every hero', () => {
   assert.deepEqual(lives(g), [12, 8]);
   g = run(['ilka', 'brakka'], 'Clear Shot', (g, me, t) => { t.ward = 5; me.hand.push(id('ilka', 'Loose')); });
   play(g, 'Loose');
-  assert.deepEqual([g.players[1].ward, g.players[1].life], [5, 8]);
+  assert.deepEqual([g.players[1].ward, g.players[1].life], [5, 7]);
   g = run(['grusk', 'brakka'], 'Chew the Wall', (g, me, t) => { t.ward = 5; me.life = 5; });
   assert.deepEqual([g.players[0].life, g.players[1].ward], [8, 0]);
   g = run(['sorrel', 'brakka'], 'Blood Trade', (g, me) => { me.life = 3; });
@@ -435,10 +441,76 @@ test('the final hit pays, and ward stops at 5', () => {
   assert.equal(g.players[0].ward, 5);
 });
 
-test('group powers reach 3 enemies at a full table', () => {
+test('Fury earns the major power card, playing it lets you earn it again', () => {
+  const g = table(['brakka', 'oswin', 'wren'], 'Pit Swing', 'Skull Knock');
+  const me = g.players[0], card = MAJOR_CARD.brakka;
+  Object.assign(me, { fury: 6 });
+  g.plays = 4;
+  play(g, 'Pit Swing', { target: 1 });
+  assert.ok(me.earned && me.hand.includes(card) && me.fury === 0);
+  play(g, 'Skull Knock', { target: 1 });
+  assert.equal(me.fury, 0); // no charging while the card is out
+  apply(g, 0, { type: 'play', card });
+  assert.deepEqual([me.earned, me.fury, me.discard.includes(card)], [false, 0, false]);
+});
+
+test('every enemy means the whole table, and one card charges at most 4 Fury', () => {
   const g = table(Object.keys(HEROES).slice(0, 12), 'Pit Swing');
   major(g);
-  assert.equal(g.players.filter(p => p.life < 10).length, 4); // three enemies, and Abu Jamra's own cost
+  assert.equal(g.players.filter(p => p.life === 7).length, 11);
+  const swarm = table(['sorrel', 'brakka', 'oswin', 'wren', 'maelis', 'tobin', 'ilka'], 'Night Swarm');
+  play(swarm, 'Night Swarm');
+  assert.equal(swarm.players[0].fury, 4);
+});
+
+test('the fallen throw one slipper a round, and it never takes the last life', () => {
+  const g = table(['brakka', 'oswin', 'wren', 'tobin'], 'Pit Swing');
+  g.players[3].life = 1;
+  play(g, 'Pit Swing', { target: 3 });
+  const slap = target => apply(g, 3, { type: 'slipper', target });
+  assert.throws(() => slap(3), Illegal);
+  assert.throws(() => apply(g, 1, { type: 'slipper', target: 0 }), Illegal);
+  slap(1);
+  assert.equal(g.players[1].life, 9);
+  assert.throws(() => slap(1), Illegal);
+  g.players[3].slipper = true;
+  g.players[2].life = 1;
+  slap(2);
+  assert.equal(g.players[2].life, 1);
+});
+
+test('left and right only', () => {
+  const g = table(['brakka', 'oswin', 'wren', 'tobin', 'ilka'], 'Pit Swing');
+  g.reach = 'sides';
+  assert.deepEqual(targets(g, g.players[0]).map(p => p.seat), [1, 4]);
+  assert.throws(() => play(g, 'Pit Swing', { target: 2 }), Illegal);
+  g.players[1].alive = false;
+  assert.deepEqual(targets(g, g.players[0]).map(p => p.seat), [2, 4]);
+  play(g, 'Pit Swing', { target: 2 });
+  assert.equal(g.players[2].life, 7);
+});
+
+test('teams: no hitting your own side, and the last team standing wins', () => {
+  const g = newGame(['brakka', 'oswin', 'wren'], { teams: [0, 1, 0] });
+  assert.deepEqual(g.players.map(p => p.life), [12, 40, 12]);
+  Object.assign(g, { turn: 0, plays: 1 });
+  g.players[0].hand = [id('brakka', 'Pit Swing'), id('brakka', 'Skull Knock')];
+  assert.deepEqual(targets(g, g.players[0]).map(p => p.seat), [1]);
+  Object.assign(g.players[1], { life: 1, ward: 0 });
+  play(g, 'Pit Swing');
+  assert.deepEqual([g.over, g.winner, g.players[2].life], [true, 0, 12]);
+  g.over = false;
+  assert.throws(() => apply(newGame(['brakka', 'oswin', 'wren'], { teams: [0, 1, 0] }), 0, { type: 'slipper', target: 1 }), Illegal);
+});
+
+test('matches with teams and side attacks finish, whatever the size', () => {
+  const names = Object.keys(HEROES);
+  for (let i = 0; i < 300; i++) {
+    const size = 3 + i % 10, sides = 2 + i % 3, heroes = names.toSorted(() => Math.random() - 0.5).slice(0, size);
+    const teams = i % 4 ? heroes.map((_, s) => s % Math.min(sides, size)) : null, g = newGame(heroes, { reach: i % 2 ? 'sides' : 'any', teams });
+    for (let steps = 0; !g.over; steps++) { assert.ok(steps < 2000, 'stuck'); apply(g, actor(g), bot(g, actor(g))); }
+    if (teams) assert.ok(g.players.every(p => !p.alive || p.team === g.players[g.winner].team));
+  }
 });
 
 // A fair hero scores 1.0 at any table size. Short runs are noisy, so this only catches heroes that are badly off.
@@ -454,7 +526,7 @@ for (const [size, matches] of [[2, 3000], [3, 3000], [4, 4000], [5, 400], [6, 40
         apply(g, actor(g), bot(g, actor(g)));
       }
       const all = g.players.flatMap(p => [...p.hand, ...p.deck, ...p.discard]);
-      assert.equal(new Set(all).size, size * 24, 'cards lost or duplicated');
+      assert.equal(new Set(all).size, size * 24 + g.players.filter(p => p.earned).length, 'cards lost or duplicated');
       for (const h of heroes) score[h][0]++;
       score[heroes[g.winner]][1] += size;
     }
@@ -504,6 +576,16 @@ test('online rooms: join, seat secrets and host-only actions', async () => {
   assert.equal((await act(a, 'hero', { hero: 'gloam' })).status, 200);
   assert.equal((await act(b, 'hero', { hero: 'gloam' })).status, 400);
   assert.equal((await act(b, 'hero', { hero: 'grusk' })).status, 200);
+  assert.equal((await act(b, 'rules', { reach: 'sides', teams: 2 })).status, 400);
+  assert.equal((await act(a, 'rules', { reach: 'sides', teams: 9 })).status, 400);
+  assert.equal((await act(a, 'rules', { reach: 'sides', teams: 2 })).status, 200);
+  assert.deepEqual((await next(s => s.teams)).state.seats.map(s => s.team), [0, 1]);
+  assert.equal((await act(a, 'team', { seat: 1, team: 0 })).status, 200);
+  assert.equal((await act(a, 'start')).error, 'Put players on at least 2 teams.');
+  assert.equal((await act(a, 'team', { seat: 1, team: 1 })).status, 200);
+  assert.equal((await act(b, 'say', { x: 99 })).status, 400);
+  assert.equal((await act(b, 'say', { x: 2 })).status, 200);
+  assert.equal((await act(b, 'say', { x: 2 })).error, 'One reaction at a time.');
   assert.equal((await act(a, 'start')).status, 200);
   assert.equal((await post('/api/join', { code: a.code, name: 'Late' })).status, 400);
   const big = await post('/api/create', { name: 'Host' });
@@ -511,6 +593,7 @@ test('online rooms: join, seat secrets and host-only actions', async () => {
   assert.equal((await post('/api/join', { code: big.code, name: 'P13' })).error, 'That room is full.');
 
   const { state, line } = await next(s => s.g);
+  assert.deepEqual([state.g.reach, state.g.players.map(p => p.team)], ['sides', [0, 1]]);
   assert.equal(state.you, 1);
   assert.equal(state.g.players[0].hand, null);
   assert.ok(state.g.players[1].hand.length >= 3);

@@ -57,7 +57,7 @@ svg { display: block; } .glyph { width: 1.1em; height: 1.1em; flex: none; }
 
 .table { max-width: 1400px; margin: auto; padding: 0 16px 16px; display: grid; gap: 10px 18px; grid-template-columns: minmax(0, 1fr) 340px; }
 .play { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; }
-.foes { display: flex; gap: 12px; justify-content: center; } .foe .nums { gap: 8px; }
+.foes { display: flex; gap: 12px; justify-content: center; } 
 .panel { position: relative; padding: 0; background: #191d22f2; border: 2px solid var(--edge); border-radius: 6px; text-align: start; color: inherit; }
 .panel .face { overflow: hidden; border-radius: 4px 4px 0 0; } .panel.turn { border-color: var(--flame); }
 .panel.dead .face { filter: grayscale(1) brightness(.4); } .panel.dead { opacity: .7; }
@@ -66,6 +66,7 @@ button.panel.aim { border-color: var(--blood); box-shadow: 0 0 0 3px #ef726355; 
 .stats { padding: 7px 10px 10px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; min-width: 0; }
 .who { line-height: 1.15; overflow: hidden; text-overflow: ellipsis; } .who small { display: block; color: var(--ash); font-size: .84rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nums { display: flex; gap: 12px; font-size: 1.12rem; font-weight: 700; font-variant-numeric: tabular-nums; } .nums span { display: flex; align-items: center; gap: 4px; }
+.foe .nums { gap: 6px; font-size: 1rem; } .foe .nums span { gap: 3px; } .foe .nums .glyph { width: 1.05em; height: 1.05em; }
 .life { color: var(--blood); } .wardn { color: var(--ward); } .cardsn { color: var(--ash); }
 .fury { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; } .fury i { height: 6px; background: #0c0e11; border-radius: 1px; } .fury i.on { background: var(--flame); }
 .fury.used { opacity: .35; }
@@ -122,7 +123,7 @@ dialog::backdrop { background: #000b; } dialog p { margin: 10px 0; } dialog .han
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .log { padding: 12px; } .log .round { color: var(--flame); font-weight: 700; border-top: 1px solid var(--edge); padding-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
 .played { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 8px; border-radius: 6px; background: #0f1216; border-inline-start: 4px solid var(--hero); line-height: 1.3; }
-.played.major { display: grid; margin: 0; border: 1px solid var(--flame); border-inline-start: 4px solid var(--flame); }
+.played.major { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; border: 1px solid var(--flame); border-inline-start: 4px solid var(--flame); }
 .whom { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .to { color: var(--flame); font-size: 1.2rem; }
 .mini { flex: none; width: 26px; height: 26px; border-radius: 4px; overflow: hidden; } .mini svg { width: 100%; height: 100%; }
 .what { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 9px; align-items: center; } .what .art { height: 56px; } .what > div > b { color: var(--bone); }
@@ -132,6 +133,42 @@ dialog::backdrop { background: #000b; } dialog p { margin: 10px 0; } dialog .han
 .badge i { display: inline-flex; font-style: normal; } .badge bdi { font-weight: 700; } .badge .mini { width: 22px; height: 22px; } .mendn { color: var(--mend); } .badge .tiny { width: 34px; height: 21px; border-radius: 3px; overflow: hidden; }
 .spot { min-height: 104px; display: grid; align-items: center; justify-items: center; } .spot .played { width: min(100%, 620px); grid-template-columns: minmax(0, 1fr); } .spot .what { grid-template-columns: 118px minmax(0, 1fr); } .spot .art { height: 66px; }
 
+/* special cards: the hero's colour, portrait and a pattern for what their power is made of */
+.t-fire { --pat: radial-gradient(ellipse 45% 60% at 22% 108%, #ff9d3c66, transparent), radial-gradient(ellipse 40% 80% at 78% 108%, #ff5b2255, transparent); }
+.t-ice { --pat: repeating-linear-gradient(62deg, #dff6ff17 0 2px, transparent 2px 19px), repeating-linear-gradient(-58deg, #dff6ff17 0 2px, transparent 2px 23px); }
+.t-storm { --pat: repeating-linear-gradient(112deg, transparent 0 15px, #dfe7ff26 15px 17px, transparent 17px 34px); }
+.t-shadow { --pat: radial-gradient(circle at 80% 85%, #000b 0 26%, transparent 60%), radial-gradient(circle at 12% 60%, #0009 0 14%, transparent 46%); }
+.t-nature { --pat: repeating-radial-gradient(ellipse at 100% 100%, #e6ffc41c 0 3px, transparent 3px 17px); }
+.t-steel { --pat: repeating-linear-gradient(0deg, #ffffff10 0 1px, transparent 1px 5px), linear-gradient(120deg, transparent 42%, #ffffff1f 50%, transparent 58%); }
+.t-wind { --pat: repeating-radial-gradient(ellipse 130% 45% at 50% 120%, #fff6dc1a 0 3px, transparent 3px 14px); }
+.t-odd { --pat: radial-gradient(circle, #ffffff24 0 3px, transparent 4px) 0 0 / 26px 26px, radial-gradient(circle, #ffffff14 0 2px, transparent 3px) 13px 13px / 26px 26px; }
+.card.special { position: relative; overflow: hidden; color: #fff8e6; border-color: var(--hero); background: var(--pat), linear-gradient(165deg, color-mix(in srgb, var(--hero) 58%, #14171b), color-mix(in srgb, var(--hero) 18%, #101216) 78%); box-shadow: inset 0 0 0 2px #0007, 0 0 12px color-mix(in srgb, var(--hero) 45%, transparent); }
+.card.special b { border-color: #ffffff40; } .card.special small { color: #e9dcc0; font-weight: 700; } .card.special .art { box-shadow: 0 0 0 1px #0008; }
+.card .medal { position: absolute; top: 42px; inset-inline-end: 7px; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; border: 2px solid var(--hero); box-shadow: 0 1px 5px #000; } .card .medal svg { width: 100%; height: 100%; }
+.card.special::after { content: ""; position: absolute; inset: -40% -60%; pointer-events: none; background: linear-gradient(115deg, transparent 44%, #ffffff3d 50%, transparent 56%); transform: translateX(-60%); animation: sheen 5s ease-in-out infinite; }
+@keyframes sheen { 0%, 62% { transform: translateX(-60%); } 100% { transform: translateX(60%); } }
+@property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; } @keyframes spin { to { --spin: 360deg; } }
+.card.major { display: flex; margin: 0; flex-basis: 166px; border: 4px solid transparent; color: #fff3cf;
+  background: linear-gradient(170deg, color-mix(in srgb, var(--hero) 45%, #1a1206cc), #120d06f0 80%) padding-box, conic-gradient(from var(--spin), #ffe9a3, #b9771c, #fff6cf, #d8942c, #ffe9a3) border-box; box-shadow: 0 0 22px #ffc65a88; animation: spin 5s linear infinite; }
+.card.major .art { height: 84px; } .card.major .medal { top: 56px; border-color: #ffd257; } .card.major b { color: #ffe08a; font-size: 1.12rem; } .card.major small { color: #ffd257; } .card.major.dealt { animation: deal .6s cubic-bezier(.2, .9, .3, 1.15) backwards, spin 5s linear infinite; }
+.what.power b, .what.major b { color: var(--flame); } .powers .art { height: 54px; } .powers .what { padding: 6px; border-radius: 5px; border-inline-start: 4px solid var(--hero); background: #0f1216; } .powers .what.major { margin: 0; border: 1px solid #ffc65a; border-inline-start: 4px solid #ffc65a; } .powers p { font-size: .92rem; line-height: 1.3; color: var(--ash); }
+q { font-style: italic; color: var(--ash); } .basics { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; } .basics .art { height: 46px; } .basics small { display: block; line-height: 1.2; margin: 3px 0; } .basics .does span { gap: 1px; }
+.wins { color: #ffd257; } .fury.full i { background: #ffd257; box-shadow: 0 0 6px #ffc65a; }
+.major { background: var(--pat), #0e1013; cursor: default; } .major .when { color: var(--flame); }
+.badge.earned { background: #4a3410; color: #ffe08a; } .slip { width: 40px; height: 26px; }
+.hurt { position: absolute; z-index: 2; inset-block-start: 4px; inset-inline-start: 4px; padding: 1px 8px; border-radius: 4px; background: #b3261e; color: #fff; font-weight: 700; }
+.panel.low:not(.dead) { border-color: var(--blood); animation: low 1s ease-in-out infinite alternate; } @keyframes low { to { box-shadow: 0 0 20px #ef7263aa; } }
+.bubble { position: fixed; z-index: 9; transform: translate(-50%, 0); max-width: 220px; padding: 7px 14px; border-radius: 14px; background: var(--bone); color: var(--ink); font-weight: 700; text-align: center; box-shadow: 0 4px 18px #000c; pointer-events: none; animation: bubble 2.6s forwards; }
+@keyframes bubble { 0% { transform: translate(-50%, 14px) scale(.5); opacity: 0; } 9% { transform: translate(-50%, 0) scale(1.1); opacity: 1; } 14%, 84% { transform: translate(-50%, 0); opacity: 1; } 100% { transform: translate(-50%, -14px); opacity: 0; } }
+#say { width: min(400px, calc(100vw - 24px)); padding: 12px; border: 1px solid var(--edge); border-radius: 8px; background: var(--slab); color: var(--bone); } #say:popover-open { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } #say::backdrop { background: #0006; } #say .btn { padding-inline: 8px; }
+.awards { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; } .award { width: 128px; display: grid; justify-items: center; text-align: center; gap: 2px; padding: 8px; border: 2px solid var(--hero); border-radius: 8px; background: #191d22; animation: deal .5s cubic-bezier(.2, .9, .3, 1.15) backwards; line-height: 1.25; }
+.award .face { width: 62px; height: 62px; border-radius: 50%; overflow: hidden; } .award .face svg { width: 100%; height: 100%; } .award b { color: #ffd257; } .award .score { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 1.15rem; } .award .score i svg { width: 1.2em; } .award .score i svg:not(.glyph) { width: 34px; height: 21px; border-radius: 3px; }
+.flash { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 6; pointer-events: none; } .spin { animation: tumble .5s linear infinite; } @keyframes tumble { to { transform: rotate(360deg); } }
+.moment { overflow: hidden; } .moment > * { position: relative; z-index: 1; } .moment q { font-size: clamp(1.1rem, 3.4vw, 1.6rem); color: #ffe08a; }
+.moment .rain { position: absolute; z-index: 0; top: -90px; animation: rain 1.7s linear backwards; opacity: .55; } .moment .rain svg { width: 96px; height: 58px; border: 0; border-radius: 6px; box-shadow: none; animation: none; } @keyframes rain { to { transform: translateY(125vh) rotate(var(--turn)); } }
+
+.team { display: inline-block; padding: 0 8px; border-radius: 3px; background: var(--team); color: #14171b; font-size: .8rem; font-weight: 700; line-height: 1.5; } .swap { padding: 4px; min-height: 36px; border: 1px dashed var(--ash); border-radius: 5px; background: none; } .seat { align-items: center; }
+.foe.mate { opacity: .85; border-style: dashed; border-color: var(--team); } .choices { display: grid; gap: 6px; } .choices .btn { padding: 6px 14px; } .choices .btn.on { background: #53290f; border-color: var(--flame); opacity: 1; }
 /* big tables: smaller opponent panels in rows */
 .foes.crowd { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; } .crowd .foe { grid-template-columns: 50px minmax(0, 1fr); align-items: start; } .crowd .stats { padding: 4px 5px 6px; gap: 3px; } .crowd .who { font-size: .9rem; } .crowd .who b { display: block; overflow-wrap: anywhere; } .crowd .nums { font-size: .82rem; gap: 3px; } .crowd .nums span { gap: 2px; } .crowd .nums .glyph { width: .95em; height: .95em; } .crowd .fx span { font-size: .75rem; padding: 0 4px; }
 
@@ -143,11 +180,13 @@ dialog::backdrop { background: #000b; } dialog p { margin: 10px 0; } dialog .han
 
 @media (max-width: 860px) {
   .lobby, .table { grid-template-columns: minmax(0, 1fr); } .lobby { padding-inline: 12px; } .table { padding-inline: 10px; gap: 10px; } .play { gap: 8px; }
-  .heroes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .hero span { font-size: .92rem; }
+  .heroes { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; } .hero span { font-size: .8rem; line-height: 1.2; padding: 4px; } .hero small { display: none; } .hero.taken small { display: block; }
+  .lobby { padding-bottom: 90px; } .lobby .go { position: fixed; z-index: 3; inset: auto 12px 12px; box-shadow: 0 0 0 12px #14171b; }
   .log { max-height: 420px; }
 }
 @media (max-width: 560px) {
-  .top { padding-inline: 10px; } .top .row { gap: 6px; flex-wrap: nowrap; } .top .btn { padding: 4px 9px; font-size: .9rem; white-space: nowrap; }
+  .heroes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .top { padding-inline: 10px; } .top > b { display: none; } .top .row { flex: 1; gap: 5px; justify-content: space-between; } .top .btn { padding: 4px 8px; font-size: .88rem; white-space: nowrap; }
   .foes { gap: 6px; } .foe { display: block; } .foe .face svg { height: 74px; } .stats { padding: 6px; } .foe .nums { gap: 5px; font-size: .95rem; } .foe .nums span { gap: 2px; } .foe .nums .glyph { width: 1em; height: 1em; } .foe .who { font-size: .92rem; }
   .mid { min-height: 60px; gap: 10px; } .status { font-size: 1.05rem; } .torch svg { width: 34px; }
   .me { grid-template-columns: 84px minmax(0, 1fr); } .major { grid-column: 1 / -1; margin: 0 8px 8px; } .me .face svg { min-height: 90px; }
@@ -162,14 +201,15 @@ dialog::backdrop { background: #000b; } dialog p { margin: 10px 0; } dialog .han
 <main id="app"></main>
 <div class="toast" id="toast" role="alert"></div>
 <dialog id="help" aria-labelledby="help-title"></dialog>
+<div id="say" popover></div>
 <dialog id="grave" aria-labelledby="grave-title"></dialog>
 
 <script type="module">
-import { HEROES, CARDS, POWERS, MAJORS, FURY, SEATS, darkCost, needsTarget, majorReady, graveCards, enemies } from '/game.js';
+import { HEROES, CARDS, POWERS, MAJORS, FURY, SEATS, MAJOR_CARD, darkCost, needsTarget, graveCards, targets } from '/game.js';
 import { portrait, GLYPHS, FLAME } from '/art.js';
 import { picture } from '/pictures.js';
-import { AR, WORDS, FX, HELP } from '/text.js';
-import { sound, muted, setMuted, burst, number, shake, slash, glow, fly, stamp } from '/fx.js';
+import { AR, WORDS, FX, HELP, SAY, LINES, TEAMS } from '/text.js';
+import { sound, muted, setMuted, burst, number, shake, slash, glow, fly, stamp, beam, flash, confetti, THEME } from '/fx.js';
 
 const $ = id => document.getElementById(id);
 const app = $('app');
@@ -189,6 +229,7 @@ function setLang(next) {
   const close = text => h('form', { method: 'dialog' }, h('button', { class: 'btn' }, text));
   $('help').replaceChildren(h('h2', { id: 'help-title' }, tr('How to play')), ...HELP.map(([term, text]) => h('p', {}, h('b', {}, tr(term)), ': ' + tr(text))), close(tr('Got it')));
   $('grave').replaceChildren(h('h2', { id: 'grave-title' }, tr('Choose a card to call up')), h('div', { class: 'hand' }), close(tr('Cancel')));
+  $('say').replaceChildren(...SAY.map((text, x) => h('button', { class: 'btn', onclick: () => { $('say').hidePopover(); send('say', { x }); } }, tr(text))));
   render();
 }
 const langButton = () => h('button', { type: 'button', class: 'btn', 'data-k': 'lang', lang: lang === 'ar' ? 'en' : 'ar',
@@ -239,12 +280,32 @@ function sitDown(s) {
   history.replaceState(null, '', '#' + seat.code);
   stream?.close();
   stream = new EventSource('/api/events?' + new URLSearchParams(seat));
-  stream.onmessage = e => { offline = false; const before = S; S = JSON.parse(e.data); sel = null; fresh = newCards(before); render(); fresh = []; celebrate(before); };
+  stream.onmessage = e => { offline = false; const before = S; S = JSON.parse(e.data); fresh = newCards(before);
+    if (!(sel && S.g?.actor === S.you && S.g.players[S.you].hand.includes(sel.card))) sel = null;
+    render(); fresh = []; celebrate(before); alertTurn(before); };
+  stream.addEventListener('say', e => { const { seat: who, x } = JSON.parse(e.data); if (S?.seats[who]) bubble(who, tr(SAY[x])); });
   stream.onerror = () => {
     if (!offline) { offline = true; toast('Connection lost. Reconnecting…'); }
     if (stream.readyState === EventSource.CLOSED) setTimeout(retry, 1500, seat);
   };
 }
+/** What a player says pops up over their hero, or at the bottom of the screen in the lobby. */
+function bubble(who, text) {
+  sound('pop');
+  const panel = app.querySelector(`[data-seat="${who}"]`);
+  if (!panel) return toast(`${seatName(S.seats[who])}: ${text}`);
+  const box = panel.getBoundingClientRect(), el = h('div', { class: 'bubble', role: 'status', vars: { left: `${Math.max(70, Math.min(innerWidth - 70, box.left + box.width / 2))}px`, top: `${Math.max(8, box.top + 6)}px` } }, text);
+  document.body.append(el);
+  setTimeout(() => el.remove(), 2600);
+}
+/** Tell a player who looked away that the match is waiting for them. */
+function alertTurn(before) {
+  const mine = S.g && !S.g.over && S.g.actor === S.you;
+  document.title = mine && document.hidden ? '🔥 ' + tr('Your turn!') : tr('Last Torch');
+  if (mine && before?.g?.actor !== S.you) navigator.vibrate?.(60);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) document.title = tr('Last Torch'); });
+
 /** The browser gave up on the stream. Only the server can say the seat is gone; a refresh or a hiccup must not lose it. */
 async function retry(was) {
   if (seat !== was) return;
@@ -284,17 +345,33 @@ function home() {
   const name = h('input', { value: draft.name, oninput() { draft.name = this.value; }, maxlength: 16, autocomplete: 'nickname', required: true });
   const code = h('input', { class: 'code', maxlength: 5, 'aria-label': tr('Room code'), placeholder: tr('Room code'), autocomplete: 'off', value: draft.code || invited, oninput() { draft.code = this.value; } });
   const go = async (path, body) => name.reportValidity() && sitDown(await post(path, { name: name.value, ...body }));
+  const solo = async () => {
+    if (!name.value.trim()) { name.value = draft.name = tr('Player'); }
+    await go('/api/create');
+    if (!seat) return;
+    for (let i = 0; i < 3; i++) await send('addBot');
+    await surprise();
+  };
   const joinRow = h('div', { class: 'row' }, code, h('button', { type: 'button', class: invited ? 'btn go' : 'btn', onclick: () => go('/api/join', { code: code.value }) }, tr('Join room')));
   const make = h('button', { type: 'button', class: invited ? 'btn' : 'btn go', onclick: () => go('/api/create') }, tr('Create a room'));
   return h('div', { class: 'home' }, svg(FLAME, 'mark'), h('h1', {}, tr('Last Torch')),
     h('p', {}, tr('Eighteen heroes, one dying light. Outlast your friends in a quick card brawl for 2 to 12 players.')),
     h('form', { onsubmit: e => { e.preventDefault(); (code.value ? joinRow.lastChild : make).click(); } },
-      h('label', {}, tr('Your name'), name), ...(invited ? [joinRow, make] : [make, joinRow])),
+      h('label', {}, tr('Your name'), name), ...(invited ? [joinRow, make] : [make, joinRow]), h('button', { type: 'button', class: 'btn', onclick: solo }, tr('Play against the computer'))),
     h('div', { class: 'row' }, h('button', { class: 'btn', onclick: openHelp }, tr('How to play')), langButton(), soundButton()));
 }
 
+const surprise = () => { const free = Object.keys(HEROES).filter(id => !S?.seats.some(s => s.hero === id)), hero = free[Math.floor(Math.random() * free.length)]; look = hero; return send('hero', { hero }); };
+const sayButton = () => h('button', { class: 'btn', 'data-k': 'say', popovertarget: 'say' }, tr('Say'));
+
 const topBar = () => h('header', { class: 'top' }, h('b', {}, tr('Last Torch')),
-  h('div', { class: 'row' }, soundButton(), langButton(), h('button', { class: 'btn', onclick: openHelp }, tr('How to play')), h('button', { class: 'btn', onclick: leave }, tr('Leave'))));
+  h('div', { class: 'row' }, sayButton(), soundButton(), langButton(), h('button', { class: 'btn', onclick: openHelp }, tr('How to play')), h('button', { class: 'btn', onclick: leave }, tr('Leave'))));
+
+const TEAM_COLORS = ['#f0b64a', '#e8705f', '#5fb4e0', '#8fca6b'];
+const teamTag = team => team === null ? null : h('span', { class: 'team', vars: { '--team': TEAM_COLORS[team] } }, tr(TEAMS[team]));
+/** A row of choices where one is on. Only the host can change it. */
+const choices = (label, key, now, options, pick) => h('div', { class: 'choices', role: 'group', 'aria-label': label }, h('span', { class: 'quiet' }, label),
+  h('div', { class: 'row' }, options.map(([value, text]) => h('button', { type: 'button', class: `btn ${value === now ? 'on' : ''}`, 'aria-pressed': String(value === now), disabled: S.you !== S.host, 'data-k': key + value, onclick: () => pick(value) }, text))));
 
 const seatName = s => s.bot && s.name === 'Computer' ? tr('Computer') : s.name;
 
@@ -308,10 +385,12 @@ function lobby() {
     catch { link.select(); if (!document.execCommand('copy')) return toast('Select the link and copy it.'); }
     toast('Invite link copied.');
   };
-  const ready = S.seats.length > 1 && S.seats.every(s => s.bot || s.hero);
+  const split = !S.teams || new Set(S.seats.map(s => s.team)).size > 1;
+  const ready = S.seats.length > 1 && split && S.seats.every(s => s.bot || s.hero);
+  const rules = more => send('rules', { reach: S.reach, teams: S.teams, ...more });
   const H = HEROES[look];
   return h('div', { class: 'lobby' },
-    h('section', {}, h('h2', {}, mine ? tr('Your hero') : tr('Choose your hero')),
+    h('section', {}, h('div', { class: 'row' }, h('h2', {}, mine ? tr('Your hero') : tr('Choose your hero')), h('button', { class: 'btn', 'data-k': 'surprise', onclick: surprise }, tr('Surprise me'))),
       h('div', { class: 'heroes' }, Object.entries(HEROES).map(([id, x]) => {
         const owner = S.seats.find((s, i) => s.hero === id && i !== S.you);
         const b = h('button', { class: `hero ${id === mine ? 'mine' : ''} ${owner ? 'taken' : ''}`, 'data-k': id, 'aria-pressed': String(id === mine), html: portrait(id),
@@ -323,22 +402,27 @@ function lobby() {
       h('div', { class: 'box' }, h('h2', {}, tr('Room {code}', { code: S.code })), h('p', {}, tr('Send this link to your friends:')), link, h('button', { class: 'btn', onclick: copy }, tr('Copy invite link')),
         local && S.lan ? h('p', { class: 'quiet' }, tr('This link works for people on the same Wi-Fi.')) : null),
       h('div', { class: 'box' }, h('h3', {}, tr('Players ({x} of 12)', { x: S.seats.length })),
-        S.seats.map((s, i) => h('div', { class: 'seat' }, h('span', {}, h('bdi', {}, seatName(s)), i === S.you ? ` (${tr('you')})` : ''), h('span', { class: 'quiet' }, s.bot ? tr('Random hero') : s.away ? tr('Disconnected') : s.hero ? heroName(s.hero) : tr('Choosing…')))),
+        S.seats.map((s, i) => h('div', { class: 'seat' }, h('span', {}, h('bdi', {}, seatName(s)), s.wins ? h('span', { class: 'wins', title: tr('Wins') }, ` ★${s.wins}`) : null, i === S.you ? ` (${tr('you')})` : ''),
+          !S.teams ? null : isHost ? h('button', { type: 'button', class: 'swap', 'data-k': 'team' + i, title: tr('Change team'), 'aria-label': `${tr('Change team')}: ${seatName(s)}, ${tr(TEAMS[s.team])}`, onclick: () => send('team', { seat: i, team: (s.team + 1) % S.teams }) }, teamTag(s.team)) : teamTag(s.team),
+          h('span', { class: 'quiet' }, s.bot ? tr('Random hero') : s.away ? tr('Disconnected') : s.hero ? heroName(s.hero) : tr('Choosing…')))),
         isHost ? h('div', { class: 'row' },
           h('button', { class: 'btn', 'data-k': 'add', disabled: S.seats.length >= SEATS, onclick: () => send('addBot') }, tr('Add computer')),
           S.seats.some(s => s.bot) ? h('button', { class: 'btn', 'data-k': 'remove', onclick: () => send('removeBot') }, tr('Remove computer')) : null) : null,
         isHost ? h('button', { class: 'btn go', 'data-k': 'start', disabled: !ready, onclick: () => send('start') }, tr('Start match')) : null,
-        !isHost || !ready ? h('p', { class: 'quiet' }, !isHost ? tr('Waiting for the host to start.') : S.seats.length < 2 ? tr('You need at least one more player.') : tr('Everyone needs to choose a hero.')) : null),
-      h('div', { class: 'box powers' }, h('h3', {}, tr(H.name)), H.powers.map(p => h('p', {}, h('b', {}, tr(POWERS[p].name)), ': ' + tr(POWERS[p].text))),
-        h('p', {}, h('b', {}, `${tr('Major power')}: ${tr(MAJORS[H.major].name)}`), ': ' + tr(MAJORS[H.major].text)))));
+        !isHost || !ready ? h('p', { class: 'quiet' }, !isHost ? tr('Waiting for the host to start.') : S.seats.length < 2 ? tr('You need at least one more player.') : !split ? tr('Put players on at least 2 teams.') : tr('Everyone needs to choose a hero.')) : null),
+      h('div', { class: 'box' }, h('h3', {}, tr('Room settings')),
+        choices(tr('Who you can attack'), 'reach', S.reach, [['any', tr('Anyone')], ['sides', tr('Left and right only')]], reach => rules({ reach })),
+        choices(tr('Teams'), 'teams', S.teams, [[0, tr('No teams')], [2, '2'], [3, '3'], [4, '4']], teams => rules({ teams })),
+        S.teams && isHost ? h('p', { class: 'quiet' }, tr('Tap a team name in the player list to move that player.')) : null,
+        isHost ? null : h('p', { class: 'quiet' }, tr('Only the host can change these.'))),
+      h('div', { class: 'box powers' }, h('h3', {}, tr(H.name)), h('q', {}, tr(LINES[look])),
+        [...H.powers.map(p => POWERS[p].name), MAJORS[H.major].name].map(name => h('div', { class: `what ${INFO[name].kind}`, vars: { '--hero': H.color } }, svg(art(name), 'art'), h('div', {}, h('b', {}, tr(name)), h('p', {}, tr(INFO[name].text)))))),
+      h('div', { class: 'box' }, h('h3', {}, tr('Basic cards')), h('div', { class: 'basics' }, H.basics.map(([name]) => h('div', {}, svg(art(name), 'art'), h('small', {}, tr(name)), h('span', { class: 'does', html: icons(INFO[name]) })))))));
 }
 
 /* ---------- The table ---------- */
 /** Everything the page needs to show a card or major power, by its English name. */
-const INFO = Object.fromEntries([
-  ...CARDS.map(c => [c.name, { ...c, kind: c.power ? 'power' : 'basic', text: c.power && POWERS[c.power].text }]),
-  ...Object.entries(HEROES).map(([hero, x]) => [MAJORS[x.major].name, { hero, name: MAJORS[x.major].name, kind: 'major', text: MAJORS[x.major].text }]),
-]);
+const INFO = Object.fromEntries(CARDS.map(c => [c.name, { ...c, kind: c.major ? 'major' : c.power ? 'power' : 'basic', text: (MAJORS[c.major] ?? POWERS[c.power])?.text }]));
 const art = name => picture(name, HEROES[INFO[name].hero].color, INFO[name].kind);
 /** One icon per point, so Strike 2 shows two swords. */
 const icons = (c, keys = Object.keys(WORDS)) => keys.filter(k => c[k]).map(k => `<span class="${k}">${GLYPHS[k].repeat(c[k])}</span>`).join('');
@@ -347,8 +431,10 @@ const effects = c => c.text ? h('p', {}, tr(c.text))
 
 function cardEl(id, props = {}) {
   const c = INFO[CARDS[id].name];
-  return h('button', { ...props, class: `card ${c.kind} ${props.class ?? ''}`, delay: null, vars: { '--hero': HEROES[c.hero].color, 'animation-delay': `${Math.max(0, props.delay ?? 0)}ms` } },
-    svg(art(c.name), 'art'), h('b', {}, tr(c.name)), effects(c), c.power === 'copycat' && S.g?.lastPower ? h('p', {}, h('b', {}, tr(POWERS[S.g.lastPower].name))) : null, h('small', {}, c.power ? tr('Power') : heroName(c.hero)));
+  const special = c.kind !== 'basic';
+  return h('button', { ...props, class: `card ${c.kind} ${special ? 'special t-' + THEME[c.hero] : ''} ${props.class ?? ''}`, delay: null, vars: { '--hero': HEROES[c.hero].color, 'animation-delay': `${Math.max(0, props.delay ?? 0)}ms` } },
+    svg(art(c.name), 'art'), special ? svg(portrait(c.hero), 'medal') : null, h('b', {}, tr(c.name)), effects(c), c.power === 'copycat' && S.g?.lastPower ? h('p', {}, h('b', {}, tr(POWERS[S.g.lastPower].name))) : null,
+    h('small', {}, c.major ? tr('Major power') : c.power ? tr('Power') : heroName(c.hero)));
 }
 
 /* ---------- The match log, as pictures ---------- */
@@ -359,6 +445,7 @@ function plays(g) {
     if (l.text === 'Round {x}') list.push({ kind: 'round', x: l.x, notes: [] });
     else if (l.text === "{h}'s turn.") list.push({ kind: 'turn', h: l.h, notes: [] });
     else if (l.c && (l.text.startsWith('{h} plays') || l.text.startsWith('{h} unleashes'))) list.push({ kind: 'play', h: l.h, c: l.c, t: l.t, notes: [] });
+    else if (l.text === '{h} throws a slipper at {t}!') list.push({ kind: 'slipper', h: l.h, t: l.t, notes: [] });
     else { if (!list.length) list.push({ kind: 'turn', h: l.h, notes: [] }); list.at(-1).notes.push(l); }
   }
   return list.filter(x => x.kind !== 'turn' || (x.h && x.notes.length));
@@ -370,16 +457,17 @@ const face = hero => h('span', { class: 'mini', html: portrait(hero), title: her
 const BADGES = { '{h} loses {x} life.': ['life', 'm', '−'], "{h}'s ward blocks {x}.": ['wardn', 'w', '−'], '{h} mends {x}.': ['mendn', 'm', '+'], '{h} gains {x} ward.': ['wardn', 'w', '+'], '{h} draws {x}.': ['cardsn', 'd', '+'] };
 function badge(l, faceless = false) {
   const look = BADGES[l.text], full = lineText(l);
-  const el = h('span', { class: `badge ${look?.[0] ?? ''}`, title: full });
+  const el = h('span', { class: `badge ${look?.[0] ?? ''} ${l.text === '{h} earns {c}!' ? 'earned' : ''}`, title: full });
   if (l.h && !faceless) el.append(face(l.h));
   if (look) el.append(h('i', { html: GLYPHS[look[1]] }), h('bdi', { dir: 'ltr' }, look[2] + l.x), h('span', { class: 'sr' }, full));
-  else if (l.text === '{h} discards {c}.') el.append(h('i', { class: 'tiny', html: art(l.c) }), full);
+  else if (l.c) el.append(h('i', { class: 'tiny', html: art(l.c) }), full);
   else el.append(full);
   return el;
 }
 function playRow(x) {
   if (x.kind === 'round') return h('div', { class: 'round' }, tr('Round {x}', { x: x.x }), x.notes.map(l => badge(l)));
   const c = x.c && INFO[x.c];
+  if (x.kind === 'slipper') return h('article', { class: 'played', vars: { '--hero': HEROES[x.h].color } }, h('div', { class: 'whom' }, face(x.h), svg(picture('Slipper', HEROES[x.h].color), 'art slip'), face(x.t), h('b', {}, tr('{h} throws a slipper at {t}!', { h: heroName(x.h), t: heroName(x.t) }))), h('div', { class: 'badges' }, x.notes.map(l => badge(l))));
   if (!c) return h('div', { class: 'began' }, face(x.h), h('b', {}, heroName(x.h)), h('span', { class: 'quiet' }, tr('Start of turn')), x.notes.map(l => badge(l, l.h === x.h)));
   return h('article', { class: `played ${c.kind}`, vars: { '--hero': HEROES[x.h].color } },
     h('div', { class: 'whom' }, face(x.h), h('b', {}, heroName(x.h)), x.t ? [h('span', { class: 'to', 'aria-hidden': 'true' }, lang === 'ar' ? '←' : '→'), face(x.t), h('b', {}, heroName(x.t))] : null),
@@ -387,62 +475,79 @@ function playRow(x) {
     x.notes.length ? h('div', { class: 'badges' }, x.notes.map(l => badge(l))) : null);
 }
 
-const furyText = p => p.majorUsed ? tr('Major power used') : tr('Fury: {x} of 8', { x: p.fury });
+const furyText = p => p.earned ? tr('Major power card in play') : tr('Fury: {x} of 8', { x: p.fury });
 function stats(p) {
   const num = (cls, glyph, n, label) => { const s = h('span', { class: cls, title: label, html: glyph }); s.append(String(n)); s.setAttribute('aria-label', `${label}: ${n}`); s.setAttribute('role', 'img'); return s; };
   return h('div', { class: 'stats' },
-    h('div', { class: 'who' }, h('b', {}, heroName(p.hero)), h('small', {}, p.seat === S.you ? tr('You') : h('bdi', {}, S.seats[p.seat].away ? tr('{name} (away)', { name: seatName(S.seats[p.seat]) }) : seatName(S.seats[p.seat])))),
+    h('div', { class: 'who' }, h('b', {}, heroName(p.hero)), teamTag(p.team), h('small', {}, p.seat === S.you ? tr('You') : h('bdi', {}, S.seats[p.seat].away ? tr('{name} (away)', { name: seatName(S.seats[p.seat]) }) : seatName(S.seats[p.seat])), S.seats[p.seat].wins ? h('span', { class: 'wins', title: tr('Wins') }, ` ★${S.seats[p.seat].wins}`) : null)),
     p.alive ? h('div', { class: 'nums' }, num('life', GLYPHS.m, p.life, tr('Life')), num('wardn', GLYPHS.w, p.ward, tr('Ward')), num('cardsn', GLYPHS.d, p.handN, tr('Cards in hand'))) : h('div', { class: 'nums' }, tr('Fallen')),
-    h('div', { class: `fury ${p.majorUsed ? 'used' : ''}`, role: 'img', 'aria-label': furyText(p), title: furyText(p) }, Array.from({ length: FURY }, (_, i) => h('i', { class: i < p.fury ? 'on' : '' }))),
+    h('div', { class: `fury ${p.earned ? 'full' : ''}`, role: 'img', 'aria-label': furyText(p), title: furyText(p) }, Array.from({ length: FURY }, (_, i) => h('i', { class: p.earned || i < p.fury ? 'on' : '' }))),
     Object.keys(p.fx).length ? h('div', { class: 'fx' }, Object.entries(p.fx).map(([k, v]) => h('span', {}, tr(FX[k], { x: v })))) : null);
 }
 
 function table(g) {
-  const me = g.players[S.you], foes = g.players.map((_, i) => g.players[(S.you + i) % g.players.length]).slice(1);
-  const mine = g.actor === S.you, toll = mine && g.pending.length > 0, free = mine && !toll;
-  const M = MAJORS[HEROES[me.hero].major], ready = majorReady(me);
+  const me = g.players[S.you], ghost = !me.alive && me.slipper && !g.over, foes = g.players.map((_, i) => g.players[(S.you + i) % g.players.length]).slice(1);
+  const mine = g.actor === S.you;
+  const M = MAJORS[HEROES[me.hero].major], mate = p => p.team !== null && p.team === me.team, inReach = targets(g, me);
   const hero = i => ({ h: heroName(g.players[i].hero) });
-  const status = g.over ? (g.winner === S.you ? tr('You are the last one standing. You win!') : tr('{h} wins the match.', hero(g.winner)))
-    : toll ? tr('Pay the toll: choose a card to discard, or lose 1 life.')
-    : sel ? tr('Choose an enemy for {c}.', { c: tr(sel.type === 'major' ? M.name : CARDS[sel.card].name) })
-    : free ? (g.only ? tr('Play one of the stolen cards.') : !me.handN ? tr('Your hand is empty. Use your major power or end your turn.')
+  const status = g.over ? (won(g) && me.team !== null ? tr('Your team wins!') : g.players[g.winner].team !== null ? tr('{t} wins the match.', { t: tr(TEAMS[g.players[g.winner].team]) }) : g.winner === S.you ? tr('You are the last one standing. You win!') : tr('{h} wins the match.', hero(g.winner)))
+    : ghost ? tr('You have fallen. Throw your slipper at someone!')
+    : sel ? (g.reach === 'sides' ? tr('Choose the enemy on your left or right for {c}.', { c: tr(CARDS[sel.card].name) }) : tr('Choose an enemy for {c}.', { c: tr(CARDS[sel.card].name) }))
+    : mine ? (g.only ? tr('Play one of the stolen cards.')
       : g.plays === 1 || me.fx.frozen ? tr('Your turn. Play a card.') : tr('Your turn. Cards you can play: {x}.', { x: g.plays }))
-    : (me.alive ? '' : tr('You have fallen.') + ' ') + (g.pending.length ? tr('Waiting for {h} to pay the toll.', hero(g.actor)) : tr("{h}'s turn.", hero(g.actor)));
+    : (me.alive ? '' : tr('You have fallen.') + ' ') + tr("{h}'s turn.", hero(g.actor));
 
   const history = plays(g), latest = history.findLast(x => x.kind === 'play');
   return h('div', { class: 'table' },
     h('div', { class: 'play' },
       h('div', { class: `foes ${foes.length > 4 ? 'crowd' : ''}` }, foes.map(p => {
-        const aim = sel && p.alive;
-        return h(aim ? 'button' : 'div', { class: `panel foe ${g.actor === p.seat ? 'turn' : ''} ${p.alive ? '' : 'dead'} ${aim ? 'aim' : ''}`, 'data-seat': p.seat, 'data-k': 'foe' + p.seat, onclick: aim ? () => send(sel.type, { card: sel.card, pick: sel.pick, target: p.seat }) : null },
-          svg(portrait(p.hero), 'face'), stats(p));
+        const aim = p.alive && !mate(p) && (ghost || (sel && inReach.includes(p))), hurt = sel && aim ? forecast(me, p, sel.card) : null;
+        return h(aim ? 'button' : 'div', { class: `panel foe ${g.actor === p.seat ? 'turn' : ''} ${p.alive ? '' : 'dead'} ${aim ? 'aim' : ''} ${p.alive && p.life <= 3 ? 'low' : ''} ${mate(p) ? 'mate' : ''}`, vars: p.team === null ? {} : { '--team': TEAM_COLORS[p.team] }, 'data-seat': p.seat, 'data-k': 'foe' + p.seat, onclick: !aim ? null : ghost ? () => send('slipper', { target: p.seat }) : () => send('play', { card: sel.card, pick: sel.pick, target: p.seat }) },
+          svg(portrait(p.hero), 'face'), stats(p), hurt === null ? null : h('span', { class: 'hurt' }, hurt >= p.life ? tr('Knockout!') : h('bdi', { dir: 'ltr' }, hurt ? `−${hurt}` : '0')));
       })),
       h('div', { class: 'mid' },
         h('div', { class: `torch ${g.torch ? '' : 'out'}`, title: tr('Rounds of light left') }, svg(FLAME), h('div', {}, h('strong', {}, String(g.torch)), g.torch ? tr('light left') : tr('dark: lose {x} life a turn', { x: darkCost(g) }))),
         h('p', { class: 'status', 'aria-live': 'polite' }, status),
-        toll ? h('button', { class: 'btn go', 'data-k': 'pay', onclick: () => send('toll', { card: null }) }, tr('Lose 1 life')) : null,
-        free ? h('button', { class: 'btn', 'data-k': 'end', onclick: () => sel ? cancel() : send('end') }, sel ? tr('Cancel') : tr('End turn')) : null,
+        mine ? h('button', { class: 'btn', 'data-k': 'end', onclick: () => sel ? cancel() : send('end') }, sel ? tr('Cancel') : tr('End turn')) : null,
         g.over ? (S.you === S.host ? h('button', { class: 'btn go', onclick: () => send('again') }, tr('New match')) : h('p', { class: 'quiet' }, tr('Waiting for the host.'))) : null),
+      g.over ? awards(g) : null,
       h('section', { class: `spot ${latest?.t === me.hero ? 'atme' : ''}`, 'aria-label': tr('Last card played') }, latest ? playRow(latest) : h('p', { class: 'quiet' }, tr('No cards played yet.'))),
-      h('div', { class: `panel me ${mine ? 'turn' : ''} ${me.alive ? '' : 'dead'}`, 'data-seat': me.seat }, svg(portrait(me.hero), 'face'), stats(me),
-        h('button', { class: `major ${ready && free ? 'ready' : ''} ${sel?.type === 'major' ? 'sel' : ''}`, 'data-k': 'major', disabled: !(ready && free && !g.only), onclick: () => choose({ type: 'major' }, M.target) },
-          svg(art(M.name), 'art'), h('b', {}, tr(M.name)), h('small', {}, tr(M.text)), h('small', {}, me.majorUsed ? tr('Used') : M.auto ? furyText(me) : ready ? tr('Ready to use') : tr('Ready at 8 Fury ({x} now)', { x: me.fury })))),
-      h('div', { class: 'hand', role: 'group', 'aria-label': tr('Your hand') }, me.hand.map(id => cardEl(id, { 'data-k': 'c' + id, class: sel?.card === id ? 'sel' : fresh.includes(id) ? 'dealt' : '', delay: fresh.indexOf(id) * 90, disabled: !mine || (free && !!g.only && !g.only.includes(id)), onclick: () => toll ? send('toll', { card: id }) : playCard(id) })))),
+      h('div', { class: `panel me ${mine ? 'turn' : ''} ${me.alive ? '' : 'dead'} ${me.alive && me.life <= 3 ? 'low' : ''}`, 'data-seat': me.seat }, svg(portrait(me.hero), 'face'), stats(me),
+        h('div', { class: `major t-${THEME[me.hero]} ${me.earned ? 'ready' : ''}`, vars: { '--hero': HEROES[me.hero].color } },
+          svg(art(M.name), 'art'), h('b', {}, tr(M.name)), h('small', {}, tr(M.text)), h('small', { class: 'when' }, me.earned ? tr('Major power card in play') : tr('Fill your Fury to earn this card ({x} of 8)', { x: me.fury })))),
+      h('div', { class: 'hand', role: 'group', 'aria-label': tr('Your hand') }, [...me.hand].sort((a, b) => !!CARDS[b].major - !!CARDS[a].major).map(id => cardEl(id, { 'data-k': 'c' + id, class: sel?.card === id ? 'sel' : fresh.includes(id) ? 'dealt' : '', delay: fresh.indexOf(id) * 90, disabled: !mine || (!!g.only && !g.only.includes(id)), onclick: () => playCard(id) })))),
     h('section', { class: 'box log', 'aria-label': tr('What happened'), tabindex: 0 }, h('h3', {}, tr('What happened')), history.reverse().map(playRow)));
 }
 
+const won = g => g.winner === S.you || (g.players[S.you].team !== null && g.players[S.you].team === g.players[g.winner].team);
 function cancel() { sel = null; render(); }
 function choose(move, needsEnemy) {
-  if (sel && sel.type === move.type && sel.card === move.card) return cancel();
-  if (!needsEnemy || enemies(S.g, S.g.players[S.you]).length === 1) return send(move.type, move);
+  if (sel?.card === move.card) return cancel();
+  if (!needsEnemy || targets(S.g, S.g.players[S.you]).length === 1) return send('play', move);
+  sound('pick');
   sel = move;
   render();
 }
+/** Life a basic strike would take from p, or null if the card is not a plain strike. */
+function forecast(me, p, card) {
+  const { s } = CARDS[card];
+  if (!s) return null;
+  if (p.fx.smoke || p.fx.calm || me.fx.hex) return 0;
+  const n = s + (me.fx.wolf ? 1 : 0) + (me.fx.rage ? 1 : 0) + (p.fx.mark === undefined ? 0 : 1);
+  return n - (me.fx.pierce ? 0 : Math.min(p.ward, n));
+}
+/** The match is over: who did what best. */
+function awards(g) {
+  const best = key => g.players.reduce((a, b) => b[key] > a[key] ? b : a);
+  const list = [[tr('Heaviest hand'), 'dealt', GLYPHS.s], [tr('Walking hospital'), 'healed', GLYPHS.m], [tr('Human wall'), 'blocked', GLYPHS.w], [tr('Card factory'), 'cards', GLYPHS.d], [tr('Slipper magnet'), 'slapped', picture('Slipper', '#e2622b')]];
+  return h('section', { class: 'awards', 'aria-label': tr('Awards') }, list.map(([title, key, icon]) => [title, key, icon, best(key)]).filter(([, key, , p]) => p[key] > 0).map(([title, key, icon, p], i) =>
+    h('div', { class: 'award', vars: { '--hero': HEROES[p.hero].color, 'animation-delay': `${i * 180}ms` } }, svg(portrait(p.hero), 'face'), h('b', {}, title), h('small', {}, heroName(p.hero)), h('span', { class: 'score' }, h('i', { html: icon }), String(p[key])))));
+}
 function playCard(card) {
   const me = S.g.players[S.you], dug = graveCards(S.g);
-  if (CARDS[card].power !== 'graveSong' || !dug.length) return choose({ type: 'play', card }, needsTarget(S.g, me, card));
+  if (CARDS[card].power !== 'graveSong' || !dug.length) return choose({ card }, needsTarget(S.g, me, card));
   const unique = [...new Map(dug.map(id => [CARDS[id].hero + CARDS[id].name, id])).values()];
-  $('grave').querySelector('.hand').replaceChildren(...unique.map(pick => cardEl(pick, { onclick: () => { $('grave').close(); choose({ type: 'play', card, pick }, needsTarget(S.g, me, card, pick)); } })));
+  $('grave').querySelector('.hand').replaceChildren(...unique.map(pick => cardEl(pick, { onclick: () => { $('grave').close(); choose({ card, pick }, needsTarget(S.g, me, card, pick)); } })));
   $('grave').showModal();
 }
 addEventListener('keydown', e => { if (e.key === 'Escape' && sel) cancel(); });
@@ -464,14 +569,23 @@ function celebrate(before) {
     if (l.text.startsWith('{h} plays')) {
       by = l.h;
       step(650, () => { sound('card'); fly(panel(l.h), l.t && panel(l.t), h('div', {}, svg(art(l.c), 'art'), h('b', {}, tr(l.c)), h('div', { class: 'icons', html: icons(INFO[l.c]) })), color(INFO[l.c].hero)); });
-      const c = INFO[l.c], own = icons(c, ['w', 'm', 'd', 'a']);
+      const c = INFO[l.c], theme = THEME[c.hero];
+      if (c.power) step(140, () => { sound(theme); if (l.t) beam(panel(l.h), panel(l.t), color(c.hero), theme); else burst(panel(l.h)?.querySelector('.face'), color(c.hero), { count: 40, speed: 200, rise: theme === 'fire' ? 90 : 20 }); });
+      const own = icons(c, ['w', 'm', 'd', 'a']);
       step(420, () => { c.kind === 'basic' ? (c.s && stamp(panel(l.t), icons(c, ['s'])), own && stamp(panel(l.h), own)) : stamp(panel(l.t ?? l.h), `<span class="art">${art(l.c)}</span>`); });
-    } else if (l.text === '{h} unleashes {c}!') {
+    } else if (l.text.startsWith('{h} unleashes')) {
       by = l.h;
-      step(1500, () => { sound('major'); moment(l.h, l.c); });
+      step(1700, () => { sound('major'); moment(l.h, l.c); });
+      step(260, () => { sound(THEME[INFO[l.c].hero]); for (const p of g.players) if (l.t ? p.hero === l.t : p.hero !== l.h) beam(panel(l.h), panel(p.hero), color(INFO[l.c].hero), THEME[INFO[l.c].hero]); });
+    } else if (l.text === '{h} earns {c}!') {
+      step(500, () => { sound('earn'); glow(panel(l.h), '#ffc65a'); stamp(panel(l.h), `<span class="art">${art(l.c)}</span>`); burst(panel(l.h)?.querySelector('.face'), '#ffd257', { count: 50, speed: 260, rise: 80 }); });
+    } else if (l.text === '{h} throws a slipper at {t}!') {
+      by = l.h;
+      step(700, () => { sound('card'); fly(panel(l.h), panel(l.t), h('div', { class: 'spin' }, svg(picture('Slipper', color(l.h)), 'art')), color(l.h)); });
+      step(200, () => { sound('slap'); shake(panel(l.t), 12); burst(panel(l.t)?.querySelector('.face'), '#ffd257', { count: 16 }); });
     } else if (l.text === '{h} loses {x} life.') {
       const from = color(by ?? l.h);
-      step(240, () => { sound('hit'); slash(panel(l.h), from); shake(panel(l.h), 4 + l.x * 2); burst(panel(l.h)?.querySelector('.face'), '#ff5b45', { count: 10 + l.x * 7 }); number(panel(l.h), `−${l.x}`, 'var(--blood)'); });
+      step(240, () => { sound('hit'); slash(panel(l.h), from); shake(panel(l.h), 4 + l.x * 2); burst(panel(l.h)?.querySelector('.face'), '#ff5b45', { count: 10 + l.x * 7 }); number(panel(l.h), `−${l.x}`, 'var(--blood)', l.x); if (l.x >= 4) { flash('#ff5b45'); shake(app.querySelector('.play'), 9); } });
     } else if (l.text === "{h}'s ward blocks {x}.") {
       step(200, () => { sound('block'); glow(panel(l.h), '#8fbddb'); burst(panel(l.h)?.querySelector('.face'), '#bfe4ff', { count: 14 }); number(panel(l.h), `−${l.x}`, 'var(--ward)'); });
     } else if (l.text === '{h} mends {x}.') {
@@ -488,15 +602,16 @@ function celebrate(before) {
       step(500, () => { sound('dark'); burst(app.querySelector('.torch svg'), '#ffb14d', { count: 50, speed: 160, rise: 60 }); });
     }
   }
-  if (g.over && !old.over) step(0, () => { sound(g.winner === S.you ? 'win' : 'lose'); for (let i = 0; i < 4; i++) setTimeout(() => burst(panel(g.players[g.winner].hero), ['#ffd257', '#f3a23f', '#fff2c4'][i % 3], { count: 50, speed: 380, rise: 90, size: 4 }), i * 260); });
-  else if (g.actor === S.you && old.actor !== S.you) step(0, () => { if (S.g.actor === S.you) sound('turn'); });
+  if (g.over && !old.over) step(0, () => { sound(won(g) ? 'win' : 'lose'); confetti(['#ffd257', '#f3a23f', '#fff2c4', color(g.players[g.winner].hero)]); for (let i = 0; i < 4; i++) setTimeout(() => burst(panel(g.players[g.winner].hero), ['#ffd257', '#f3a23f', '#fff2c4'][i % 3], { count: 50, speed: 380, rise: 90, size: 4 }), i * 260); });
+  else if (g.actor === S.you && old.actor !== S.you) step(0, () => { if (S.g.actor === S.you) { sound('turn'); if (g.players[S.you].life <= 3) sound('heart'); } });
 }
 
 /** The full-screen moment for a major power. */
 function moment(hero, name) {
   document.querySelector('.moment')?.remove();
   const el = h('div', { class: 'moment', vars: { '--hero': HEROES[hero].color }, html: portrait(hero) });
-  el.append(h('strong', {}, tr(name)), h('span', {}, heroName(hero)));
+  el.append(h('strong', {}, tr(name)), h('span', {}, heroName(hero)), h('q', {}, tr(LINES[hero])),
+    ...Array.from({ length: 14 }, (_, i) => h('i', { class: 'rain', html: art(name), vars: { left: `${(i * 37 + 5) % 100}%`, 'animation-delay': `${(i % 7) * 0.13}s`, '--turn': `${i % 2 ? 50 : -50}deg` } })));
   document.body.append(el);
   for (const wait of [80, 700]) setTimeout(() => burst(el.querySelector('svg'), HEROES[hero].color, { count: 70, speed: 520, size: 4 }), wait);
   setTimeout(() => shake(app.querySelector('.play'), 12), 700); // lands with the boom in the sound

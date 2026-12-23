@@ -90,6 +90,7 @@ const SYMBOLS = {
   whirl: c => l('M8 10h48', M, 6) + l('M14 21h40', c, 6) + l('M20 32h28', M, 6) + l('M24 43h18', c, 6) + l('M30 54h6', M, 6),
   cannons: c => `<g transform="translate(-3 -6) scale(.72)">${SYMBOLS.cannon(c)}</g><g transform="translate(20 20) scale(.72)">${SYMBOLS.cannon(c)}</g>`,
   cat: c => p('M8 6l14 10h20L56 6l2 30c-2 14-14 22-26 22S8 50 6 36Z', c) + o(22, 32, 6, G) + o(42, 32, 6, G) + p('M21 26h2v12h-2Z M41 26h2v12h-2Z M28 41h8l-4 5Z', K) + l('M4 42l12 1M4 50l12-3M60 42l-12 1M60 50l-12-3', M, 2.5),
+  slipper: c => `<g transform="rotate(-35 32 32)">` + p('M22 4c12-4 22 4 21 18-1 9-5 13-5 21 1 11-3 19-11 19s-12-7-11-18c1-9-4-13-4-22 0-9 3-15 10-18Z', '#8a5a33') + p('M23 8c9-3 17 3 16 14-1 8-5 12-5 21 0 8-2 14-7 14s-7-5-6-13c1-9-5-13-5-22 0-7 2-12 7-14Z', c) + l('M13 26c6-14 12-14 15-12 5 0 12 4 13 12', M, 5) + '</g>',
   coat: c => p('M20 4h24l16 14-8 14-5-3 5 31H12l5-31-5 3L4 18Z', c) + p('M24 4h16l-8 18Z', K) + l('M32 22v38', K, 2.5) + [32, 42, 52].map(y => o(37, y, 2.3, G)).join(''),
 };
 
@@ -103,7 +104,7 @@ const CARDS_BY_SYMBOL = {
   arrow: 'Loose|One Perfect Arrow', bow: 'Heavy Draw', arrows: 'Nock Again', target: 'Marked', trap: 'Snare', fist: 'Big Fist|Piston Punch|Both Hit It', rock: 'Throw Rock', drumstick: 'Eat Something|Pantry Raid|Full Belly', bridge: 'Bridge Breaker',
   hand: 'Cold Hands|Cold Touch|Long Reach', rose: 'Ruinous Waltz', letter: 'Old Letters|By Royal Order', goblet: 'Free Refills|Long Sip', bat: 'Night Swarm', toad: 'Thrown Toad', staff: 'Crooked Stick', pot: 'Stir the Pot|Hot Soup|Second Helping|The Grand Feast', bottle: 'Bitter Brew|Fresh Oil',
   bone: 'Rib Jab', note: 'Shrill Note|Double Time|Hum a Bar', flute: 'Unfinished Tune', tomb: 'Grave Song', gear: 'Gear Bash|Overwind', hammer: 'Hammer Arm|Ram', swap: 'Trade Places|Your Turn, My Turn|Swap Seats', ghost: 'Thin Out',
-  bomb: 'Short Fuse|Chain Reaction', burst: 'Boiling Point|Loud Bang|Scatter Shot', scimitar: 'Curved Blade', sun: 'Noon Sun', wing: 'Swift Wing|Falcon Dive', dune: 'Dune Wall|Mirage', pin: 'Rolling Pin', masks: 'Two Faces', bones: 'Old Bones', nut: 'Count the Bolts', whirl: 'Whirlwind', cannons: 'All Cannons', cat: 'Copycat', pan: 'Cast Iron Pan', cleaver: 'Chop Chop',
+  bomb: 'Short Fuse|Chain Reaction', burst: 'Boiling Point|Loud Bang|Scatter Shot', scimitar: 'Curved Blade', sun: 'Noon Sun', wing: 'Swift Wing|Falcon Dive', dune: 'Dune Wall|Mirage', pin: 'Rolling Pin', slipper: 'Slipper', masks: 'Two Faces', bones: 'Old Bones', nut: 'Count the Bolts', whirl: 'Whirlwind', cannons: 'All Cannons', cat: 'Copycat', pan: 'Cast Iron Pan', cleaver: 'Chop Chop',
   icicle: 'Icicle|Shatter', snow: 'Snow Drift|Cold Snap|The Long Winter|Glacier Fist', cannon: 'Everything Goes|Broadside', anchor: 'Hoist and Haul', map: 'Old Charts', wave: 'Undertow|Rising Tide', ship: 'Down With the Ship', coat: 'Thick Coat|Out of the Coat',
 };
 const symbolOf = Object.fromEntries(Object.entries(CARDS_BY_SYMBOL).flatMap(([symbol, names]) => names.split('|').map(name => [name, symbol])));

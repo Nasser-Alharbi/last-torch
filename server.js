@@ -3,6 +3,7 @@ import http from 'node:http';
 import { readFileSync } from 'node:fs';
 import { randomInt, randomUUID } from 'node:crypto';
 import { networkInterfaces } from 'node:os';
+import { SAY } from './public/text.js';
 import { HEROES, SEATS, newGame, apply, view, bot, actor, Illegal } from './game.js';
 
 const MAX_ROOMS = 500, MAX_BODY = 2048;
@@ -39,18 +40,34 @@ const hostOf = room => room.seats.findIndex(s => !s.bot);
 
 function push(room) {
   const lan = process.env.NODE_ENV === 'production' ? undefined : lanAddress(); // only useful when hosting from home
-  const seats = room.seats.map(s => ({ name: s.name, hero: s.hero, bot: s.bot, away: !s.bot && !s.streams.size }));
+  const seats = room.seats.map(s => ({ name: s.name, hero: s.hero, bot: s.bot, away: !s.bot && !s.streams.size, wins: s.wins ?? 0, team: s.team ?? null }));
   room.seats.forEach((seat, you) => {
     if (!seat.streams.size) return;
-    const data = JSON.stringify({ code: room.code, you, host: hostOf(room), seats, lan: lan && `http://${lan}:${server.address().port}`,
+    const data = JSON.stringify({ code: room.code, you, host: hostOf(room), seats, reach: room.reach, teams: room.teams, lan: lan && `http://${lan}:${server.address().port}`,
       g: room.g && view(room.g, you) });
     for (const res of seat.streams) res.write(`data: ${data}\n\n`);
   });
 }
 
+/** With teams on, everyone belongs to one: newcomers go to the smallest. */
+function sortTeams(room) {
+  for (const s of room.seats) if (!(s.team < room.teams)) s.team = null;
+  if (room.teams) for (const s of room.seats) if (s.team === null) {
+    const size = t => room.seats.filter(o => o.team === t).length;
+    s.team = Array.from({ length: room.teams }, (_, t) => t).reduce((a, b) => size(b) < size(a) ? b : a);
+  }
+}
+
 function changed(room) {
   room.moved = Date.now();
+  if (!room.g) sortTeams(room);
+  if (room.g?.over && !room.g.counted) { room.g.counted = true; const { players, winner } = room.g; room.seats.forEach((s, i) => { if (i === winner || (players[i].team !== null && players[i].team === players[winner].team)) s.wins = (s.wins ?? 0) + 1; }); }
   push(room);
+}
+
+/** A quick reaction: everyone in the room sees phrase number x over that player. */
+function shout(room, seat, x) {
+  for (const s of room.seats) for (const res of s.streams) res.write(`event: say\ndata: ${JSON.stringify({ seat, x })}\n\n`);
 }
 
 function create(body) {
@@ -58,7 +75,7 @@ function create(body) {
   const seat = human(cleanName(body.name));
   let code;
   do code = Array.from({ length: 5 }, () => LETTERS[randomInt(LETTERS.length)]).join(''); while (rooms.has(code));
-  rooms.set(code, { code, seats: [seat], g: null, moved: Date.now(), used: Date.now() });
+  rooms.set(code, { code, reach: 'any', teams: 0, seats: [seat], g: null, moved: Date.now(), used: Date.now() });
   return { code, token: seat.token };
 }
 
@@ -94,11 +111,27 @@ function act(body) {
 
   switch (body.type) {
     case 'hello': return { ok: true }; // a page asking whether its seat still exists
+    case 'say':
+      need(Number.isInteger(body.x) && body.x >= 0 && body.x < SAY.length, 'Unknown reaction.');
+      need(Date.now() - (seat.said ?? 0) > 1000, 'One reaction at a time.');
+      seat.said = Date.now();
+      shout(room, you, body.x);
+      return { ok: true };
     case 'hero':
       lobby();
       need(typeof body.hero === 'string' && Object.hasOwn(HEROES, body.hero), 'Unknown hero.');
       need(!room.seats.some(s => s !== seat && s.hero === body.hero), 'Someone already took that hero.');
       seat.hero = body.hero;
+      break;
+    case 'rules':
+      lobby(); host();
+      if (!['any', 'sides'].includes(body.reach) || ![0, 2, 3, 4].includes(body.teams)) throw new Illegal('Unknown setting.');
+      Object.assign(room, { reach: body.reach, teams: body.teams });
+      break;
+    case 'team':
+      lobby(); host();
+      need(Number.isInteger(body.seat) && room.seats[body.seat] && Number.isInteger(body.team) && body.team >= 0 && body.team < room.teams, 'Unknown setting.');
+      room.seats[body.seat].team = body.team;
       break;
     case 'addBot':
       lobby(); host();
@@ -116,11 +149,17 @@ function act(body) {
       lobby(); host();
       need(room.seats.length > 1, 'You need at least 2 players.');
       need(room.seats.every(s => s.bot || s.hero), 'Everyone needs to choose a hero first.');
+      if (room.teams) {
+        need(new Set(room.seats.map(s => s.team)).size > 1, 'Put players on at least 2 teams.');
+        // take turns between the teams, so one side does not play all at once
+        const turn = s => room.seats.filter(o => o.team === s.team).indexOf(s);
+        room.seats = room.seats.map(s => [turn(s), s.team, s]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
+      }
       for (const s of room.seats.filter(s => s.bot)) {
         const free = Object.keys(HEROES).filter(h => !room.seats.some(o => o.hero === h));
         s.hero = free[randomInt(free.length)];
       }
-      room.g = newGame(room.seats.map(s => s.hero));
+      room.g = newGame(room.seats.map(s => s.hero), { reach: room.reach, teams: room.teams ? room.seats.map(s => s.team) : null });
       break;
     }
     case 'again':
@@ -193,7 +232,7 @@ export const server = http.createServer(async (req, res) => {
 });
 
 /** Computer turns are slow enough to follow, quicker at big tables, and quickest once no person is left in the match. */
-const botDelay = room => !room.seats.some((s, i) => !away(s) && room.g.players[i].alive) ? 500 : room.seats.length > 6 ? 1_800 : 2_300;
+const botDelay = room => (room.g.big ? 1_500 : 0) + (!room.seats.some((s, i) => !away(s) && room.g.players[i].alive) ? 500 : room.seats.length > 6 ? 1_300 : 2_300);
 
 function tick() {
   const now = Date.now();
@@ -207,8 +246,10 @@ function tick() {
     } else if (!room.g.over) {
       const seat = actor(room.g), waited = now - room.moved;
       if (waited > (away(room.seats[seat]) ? botDelay(room) : IDLE_TURN_MS)) {
+        const standing = () => room.g.players.filter(p => p.alive).length, before = standing();
         apply(room.g, seat, bot(room.g, seat));
         changed(room);
+        if (room.seats[seat].bot && standing() < before && room.g.players[seat].alive) shout(room, seat, randomInt(2)); // computers gloat
       }
     }
   }

@@ -2,6 +2,8 @@
 
 An original online card brawl for 2 to 12 players: 18 heroes with funny Hijazi names, one dying light. English and Arabic.
 
+Major powers are cards you earn by fighting. The host can limit attacks to the left and right neighbors, and can make 2 to 4 teams.
+
 - Play locally: `npm start`, then open http://localhost:3000
 - Run the tests: `npm test`
 - Host it: `render.yaml` sets up a free Render web service
