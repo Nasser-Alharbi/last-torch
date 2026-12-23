@@ -240,7 +240,7 @@ import { HEROES, CARDS, POWERS, MAJORS, FURY, SEATS, MAJOR_CARD, darkCost, needs
 import { portrait, GLYPHS, FLAME } from '/art.js';
 import { picture } from '/pictures.js';
 import { AR, WORDS, FX, HELP, SAY, LINES, TEAMS } from '/text.js';
-import { sound, powerSound, saySound, muted, setMuted, burst, number, shake, slash, glow, fly, stamp, beam, flash, confetti, act, ring, scene, keepIdle, THEME } from '/fx.js';
+import { sound, powerSound, speak, muted, setMuted, burst, number, shake, slash, glow, fly, stamp, beam, flash, confetti, act, ring, scene, keepIdle, THEME } from '/fx.js';
 
 const $ = id => document.getElementById(id);
 const app = $('app');
@@ -322,7 +322,8 @@ function sitDown(s) {
 }
 /** What a player says pops up over their hero, or at the bottom of the screen in the lobby. */
 function bubble(who, text, x) {
-  saySound(x, S.seats[who].hero);
+  sound('pop');
+  speak('say' + x);
   const panel = app.querySelector(`[data-seat="${who}"]`);
   if (!panel) return toast(`${seatName(S.seats[who])}: ${text}`);
   const box = panel.getBoundingClientRect(), el = h('div', { class: 'bubble', role: 'status', vars: { left: `${Math.max(70, Math.min(innerWidth - 70, box.left + box.width / 2))}px`, top: `${Math.max(8, box.top + 6)}px` } }, text);
@@ -616,7 +617,7 @@ function celebrate(before) {
       by = l.h;
       step(650, () => { sound('card'); if (!hits(l)) act(panel(l.h), 'cast'); fly(panel(l.h), l.t && panel(l.t), h('div', {}, svg(art(l.c), 'art'), h('b', {}, tr(l.c)), h('div', { class: 'icons', html: icons(INFO[l.c]) })), color(INFO[l.c].hero)); });
       const c = INFO[l.c], theme = THEME[c.hero];
-      if (c.power) step(140, () => { powerSound(c.power); if (l.t) beam(panel(l.h), panel(l.t), color(c.hero), theme); else burst(panel(l.h)?.querySelector('.face'), color(c.hero), { count: 40, speed: 200, rise: theme === 'fire' ? 90 : 20 }); });
+      if (c.power) step(140, () => { powerSound(c.power); speak(c.power); if (l.t) beam(panel(l.h), panel(l.t), color(c.hero), theme); else burst(panel(l.h)?.querySelector('.face'), color(c.hero), { count: 40, speed: 200, rise: theme === 'fire' ? 90 : 20 }); });
       const own = icons(c, ['w', 'm', 'd', 'a']);
       step(420, () => { if (hits(l)) strike(420, l); c.kind === 'basic' ? (c.s && stamp(panel(l.t), icons(c, ['s'])), own && stamp(panel(l.h), own)) : stamp(panel(l.t ?? l.h), `<span class="art">${art(l.c)}</span>`); });
     } else if (l.text.startsWith('{h} unleashes')) {
@@ -656,6 +657,7 @@ function celebrate(before) {
 /** The full-screen moment for a major power. */
 function moment(hero, name) {
   document.querySelector('.moment')?.remove();
+  speak(INFO[name].major, hero);
   const el = h('div', { class: 'moment', vars: { '--hero': HEROES[hero].color }, html: portrait(hero) });
   el.append(h('strong', {}, tr(name)), h('span', {}, heroName(hero)), h('q', {}, tr(LINES[hero])),
     ...Array.from({ length: 14 }, (_, i) => h('i', { class: 'rain', html: art(name), vars: { left: `${(i * 37 + 5) % 100}%`, 'animation-delay': `${(i % 7) * 0.13}s`, '--turn': `${i % 2 ? 50 : -50}deg` } })));

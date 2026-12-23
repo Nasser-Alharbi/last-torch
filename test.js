@@ -5,20 +5,19 @@ import { hasPicture } from './public/pictures.js';
 import { AR, WORDS, FX, HELP, SAY, LINES, TEAMS } from './public/text.js';
 import { HEROES, CARDS, MAJOR_CARD, POWERS, MAJORS, MAX_LIFE, FURY, newGame, targets, apply, view, bot, actor, Illegal } from './game.js';
 
-test('every power, major power and spoken line has its own sound', async () => {
+test('every power and major power has its own sound, and every card name and spoken line a recording', async () => {
   let started = 0;
   const param = { setValueAtTime: v => assert.ok(v > 0), exponentialRampToValueAtTime: v => assert.ok(v > 0) }; // Web Audio throws on 0
   const node = () => ({ gain: { ...param }, frequency: { ...param }, Q: {}, connect: to => to, start: at => { assert.ok(at >= 0); started++; }, stop() {} });
   const wakers = [], el = { setAttribute() {}, getContext: () => ({}), append() {} };
   Object.assign(globalThis, { matchMedia: () => ({}), localStorage: { getItem: () => null }, addEventListener: (_, wake) => wakers.push(wake), document: { createElement: () => el, body: el }, requestAnimationFrame() {},
     AudioContext: class { state = 'running'; currentTime = 0; sampleRate = 8; createBuffer = () => ({ getChannelData: () => [] }); createGain = node; createOscillator = node; createBufferSource = node; createBiquadFilter = node; createDynamicsCompressor = node; } });
-  const { POWER_SOUNDS, SAY_SOUNDS, powerSound, saySound } = await import('./public/fx.js');
+  const { POWER_SOUNDS, powerSound } = await import('./public/fx.js');
   wakers[0]();
   assert.deepEqual(Object.keys(POWER_SOUNDS).sort(), [...Object.keys(POWERS), ...Object.keys(MAJORS)].sort());
-  assert.equal(SAY_SOUNDS.length, SAY.length);
   const heard = play => { const before = started; play(); assert.ok(started > before); };
   for (const power in POWER_SOUNDS) heard(() => powerSound(power));
-  for (const hero of [...Object.keys(HEROES), null]) SAY.forEach((_, x) => heard(() => saySound(x, hero)));
+  for (const name of [...SAY.keys()].map(x => 'say' + x).concat(Object.keys({ ...HEROES, ...POWERS, ...MAJORS }))) assert.ok(readFileSync(new URL(`public/voice/${name}.mp3`, import.meta.url)).length > 5000, name);
 });
 
 const id = (hero, name) => { const i = CARDS.findIndex(c => c.hero === hero && c.name === name); assert.ok(i >= 0, name); return i; };

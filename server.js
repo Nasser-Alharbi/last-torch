@@ -1,6 +1,6 @@
 // Rooms and networking for Last Torch: moves arrive by POST, state goes out over Server-Sent Events.
 import http from 'node:http';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { randomInt, randomUUID } from 'node:crypto';
 import { networkInterfaces } from 'node:os';
 import { SAY } from './public/text.js';
@@ -18,6 +18,7 @@ const FILES = {
   '/pictures.js': file('public/pictures.js', 'text/javascript'),
   '/text.js': file('public/text.js', 'text/javascript'),
   '/game.js': file('game.js', 'text/javascript'),
+  ...Object.fromEntries(readdirSync(new URL('public/voice', import.meta.url)).map(name => [`/voice/${name}`, file(`public/voice/${name}`, 'audio/mpeg')])),
 };
 
 // shortcut: rooms live in memory, so a restart ends every match; store them if you ever run more than one server.
