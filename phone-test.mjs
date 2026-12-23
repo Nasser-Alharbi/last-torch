@@ -16,7 +16,7 @@ async function play(d, { url, lang = 'en', bots = 1, teams = 0, tag, seconds = 6
   await d.shot(tag + '-1-start');
   await tap(`document.querySelector('input')`); await d.type('Test'); await sleep(900);
   out.typing = await d.js(`({ zoom: visualViewport.scale, seenHeight: Math.round(visualViewport.height), name: document.querySelector('input').value })`);
-  await d.shot(tag + '-2-typing');
+  await d.shot(tag + '-2-typing'); await d.hideKeys?.();
   await tap(`document.querySelector('.btn.go')`); await until(`!!${btn('add')}`);
   for (let i = 1; i <= bots; i++) { await tap(btn('add')); await until(`document.querySelectorAll('.seat').length > ${i}`); }
   if (teams) { await tap(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === '${teams}')`); await sleep(600); }
@@ -47,7 +47,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import http from 'node:http';
 const [kind, udid] = process.argv.slice(2), base = 'http://localhost:4000';
-const log = (...x) => console.log(new Date().toISOString().slice(14, 19), ...x), run = (c, ...a) => execFileSync(c, a, { timeout: 40000, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 5e7 });
+const log = (...x) => console.log(new Date().toISOString().slice(14, 19), ...x), run = (c, ...a) => execFileSync(c, a, { timeout: 100000, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 5e7 });
 mkdirSync('shots', { recursive: true });
 Object.assign(process.env, { PORT: '3000', NODE_ENV: 'production' });
 await import('./server.js');
@@ -70,9 +70,9 @@ http.createServer((req, res) => {
   res.on('close', () => up.destroy()); up.on('error', () => res.destroy()); req.pipe(up);
 }).listen(4000);
 async function js(code) {
-  for (const t = Date.now(); !waiting; await sleep(20)) if (Date.now() - t > 40000) throw new Error('the phone stopped answering');
+  for (const t = Date.now(); !waiting; await sleep(20)) if (Date.now() - t > 100000) throw new Error('the phone stopped answering');
   const n = ++calls, res = waiting; waiting = null;
-  const v = await new Promise((ok, no) => { const late = setTimeout(() => no(new Error('no answer to ' + code.slice(0, 60))), 40000); answers.set(n, x => { clearTimeout(late); ok(x); }); res.end(JSON.stringify({ n, code })); });
+  const v = await new Promise((ok, no) => { const late = setTimeout(() => no(new Error('no answer to ' + code.slice(0, 60))), 100000); answers.set(n, x => { clearTimeout(late); ok(x); }); res.end(JSON.stringify({ n, code })); });
   answers.delete(n); if (v.bad) throw new Error(v.bad); return v.ok;
 }
 const FIND = e => `(() => { const e = ${e}; if (!e) throw 'gone'; let x, y, t; const clear = () => { const r = e.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height / 2; t = document.elementFromPoint(x, y); return t && (e.contains(t) || t.contains(e)); };
@@ -81,7 +81,7 @@ let started = false, open, d = { js, go: async () => { page++; const u = `${base
   tap: e => js(FIND(e) + ' e.click(); return 1; })()'), type: t => js(`(() => { const e = document.querySelector('input'); e.value = '${t}'; e.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`) };
 if (kind === 'ios') {
   open = u => run('xcrun', 'simctl', 'openurl', udid, u);
-  d.shot = async n => { log(n); run('xcrun', 'simctl', 'io', udid, 'screenshot', `shots/${n}.png`); run('sips', '-Z', '1100', `shots/${n}.png`); };
+  d.shot = async n => { log(n); run('xcrun', 'simctl', 'io', udid, 'screenshot', `shots/${n}.png`); };
 } else if (kind === 'android') {
   const { writeFileSync } = await import('node:fs'), adb = (...a) => run('adb', ...a);
   adb('reverse', 'tcp:4000', 'tcp:4000');
@@ -95,15 +95,17 @@ if (kind === 'ios') {
     adb('shell', 'input', 'tap', String(Math.round(x * k)), String(Math.round(y * k + top[0] - (h - top[1]) * k)));
   };
   d.type = async t => { adb('shell', 'input', 'text', t); await sleep(600); };
+  d.hideKeys = async () => { if (String(adb('shell', 'dumpsys', 'input_method')).includes('mInputShown=true')) adb('shell', 'input', 'keyevent', '4'); await sleep(1200); };
   d.side = async on => { adb('shell', 'settings', 'put', 'system', 'accelerometer_rotation', '0'); adb('shell', 'settings', 'put', 'system', 'user_rotation', on ? '1' : '0'); top = null; await sleep(3000); };
 } else {
   const { webkit, devices } = await import('playwright'), p = await (await (await webkit.launch()).newContext({ ...devices['iPhone 17'] })).newPage();
   open = u => p.goto(u); d.shot = n => p.screenshot({ path: `shots/${n}.png`, scale: 'css' });
 }
+const slow = kind === 'ios' ? 4 : 1; // Apple's simulator crawls on the free computers
 const games = [{ tag: kind + '-en-5p', bots: 4, seconds: 70 }, { tag: kind + '-ar-12p', lang: 'ar', bots: 11, seconds: 70 }, { tag: kind + '-ar-teams', lang: 'ar', bots: 3, teams: 2, seconds: 60 }, { tag: kind + '-en-2p', bots: 1, seconds: 180 }];
 let bad = 0;
-for (const game of kind === 'local' ? games.slice(2) : games) {
-  const r = await play(d, { url: base, ...game }).catch(e => ({ tag: game.tag, crashed: String(e.stack).slice(0, 500) }));
+for (const { seconds, ...game } of kind === 'local' ? games.slice(2) : games) {
+  const r = await play(d, { url: base, seconds: seconds * slow, ...game }).catch(e => ({ tag: game.tag, crashed: String(e.stack).slice(0, 500) }));
   r.has = await js(`({ sound: typeof AudioContext, vibrate: typeof navigator.vibrate, popover: 'popover' in HTMLElement.prototype, errors, browser: navigator.userAgent })`).catch(e => e.message);
   if (r.crashed) { bad++; try { await d.shot(game.tag + '-crash'); } catch {} }
   console.log(JSON.stringify(r, null, 1));
