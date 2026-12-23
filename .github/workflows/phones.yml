@@ -1,0 +1,51 @@
+name: Phones
+on: { push: { branches: [phone-test] } }
+permissions: { contents: read }
+jobs:
+  iphone:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the virtual iPhone
+        run: |
+          ID=$(xcrun simctl list devices available -j | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const v=(k)=>k.match(/iOS-(\d+)-(\d+)/)?.slice(1).map(Number)??[0,0];const all=Object.entries(JSON.parse(s).devices).filter(([k])=>k.includes("iOS")).sort(([a],[b])=>v(b)[0]-v(a)[0]||v(b)[1]-v(a)[1]).flatMap(([k,l])=>l.map(d=>({...d,k})));const p=all.find(d=>/^iPhone \d+$/.test(d.name))??all.find(d=>d.name.startsWith("iPhone"));console.error(p.name,p.k);console.log(p.udid)})')
+          echo "ID=$ID" >> "$GITHUB_ENV"
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" | tail -1
+          sudo safaridriver --enable
+      - name: Play
+        run: |
+          safaridriver -p 4444 & sleep 3
+          node phone-test.mjs ios "$ID"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: iphone, path: shots, if-no-files-found: ignore }
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the virtual Android phone
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          BIN="$ANDROID_HOME/cmdline-tools/latest/bin"; IMG="system-images;android-36;google_apis;x86_64"
+          (yes || true) | "$BIN/sdkmanager" --licenses >/dev/null 2>&1 || true
+          "$BIN/sdkmanager" "platform-tools" "emulator" "$IMG" | tail -1
+          echo no | "$BIN/avdmanager" create avd -n phone -k "$IMG" -d pixel_7
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 > emulator.log 2>&1 &
+          ADB="$ANDROID_HOME/platform-tools/adb"
+          timeout 400 "$ADB" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          "$ADB" shell settings put secure show_ime_with_hard_keyboard 1
+          "$ADB" shell dumpsys package com.android.chrome | grep versionName | head -1
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+      - name: Play
+        run: |
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i --no-save --no-package-lock playwright@1.66.1 >/dev/null
+          node phone-test.mjs android
+      - if: always()
+        run: tail -5 emulator.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: android, path: shots, if-no-files-found: ignore }
