@@ -77,7 +77,7 @@ async function js(code) {
 }
 const FIND = e => `(() => { const e = ${e}; if (!e) throw 'gone'; let x, y, t; const clear = () => { const r = e.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height / 2; t = document.elementFromPoint(x, y); return t && (e.contains(t) || t.contains(e)); };
   if (!clear()) { e.scrollIntoView({ block: 'center', inline: 'center' }); if (!clear()) throw 'covered by ' + (t?.className || t?.tagName || 'the edge of the screen'); }`;
-let started = false, open, d = { js, go: async () => { page++; const u = `${base}/?t=${page}`; if (started) { const old = page - 1; page = old; await js(`(setTimeout(() => location.replace('${u}'), 50), 1)`); page = old + 1; waiting = null; } else { await open(u); started = true; } },
+let started = false, open, d = { js, go: async () => { page++; const u = `${base}/?t=${page}`; if (started) { const old = page - 1; page = old; await js(`(setTimeout(() => location.replace('${u}'), 50), 1)`); page = old + 1; waiting = null; } else { await open(u); started = kind !== 'android' || !!waiting; } },
   tap: e => js(FIND(e) + ' e.click(); return 1; })()'), type: t => js(`(() => { const e = document.querySelector('input'); e.value = '${t}'; e.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`) };
 if (kind === 'ios') {
   open = u => run('xcrun', 'simctl', 'openurl', udid, u);
@@ -85,7 +85,9 @@ if (kind === 'ios') {
 } else if (kind === 'android') {
   const { writeFileSync } = await import('node:fs'), adb = (...a) => run('adb', ...a);
   adb('reverse', 'tcp:4000', 'tcp:4000');
-  open = u => adb('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', `'${u}'`, 'com.android.chrome');
+  open = async u => { // a Chrome that has just started can drop the link and show its home page
+    for (let i = 1; i <= 6 && !waiting; i++) { log('opening, try', i); adb('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', `'${u}'`, 'com.android.chrome'); for (let t = 0; t < 75 && !waiting; t++) await sleep(200); }
+  };
   d.shot = async n => { log(n); writeFileSync(`shots/${n}.png`, adb('exec-out', 'screencap', '-p')); };
   let top = null; // where the page starts on the glass, learned from one harmless tap on the background
   const size = () => js('[innerWidth, innerHeight, devicePixelRatio]');
