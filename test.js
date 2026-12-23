@@ -1,9 +1,9 @@
-import test from 'node:test';
+import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { hasPicture } from './public/pictures.js';
 import { AR, WORDS, FX, HELP, SAY, LINES, TEAMS } from './public/text.js';
-import { HEROES, CARDS, MAJOR_CARD, POWERS, MAJORS, MAX_LIFE, FURY, newGame, targets, apply, view, bot, actor, Illegal } from './game.js';
+import { HEROES, CARDS, MAJOR_CARD, POWERS, MAJORS, MAX_LIFE, FURY, newGame, targets, apply, view, bot, actor, Illegal, hurry } from './game.js';
 
 test('every power and major power has its own sound, and every card name and spoken line a recording', async () => {
   let started = 0;
@@ -551,6 +551,24 @@ for (const [size, matches] of [[2, 3000], [3, 3000], [4, 4000], [5, 400], [6, 40
   });
 }
 
+test('when time runs out, a random allowed card is played', () => {
+  const played = new Set();
+  for (let i = 0; i < 150; i++) {
+    const n = 2 + i % 11, g = newGame(Object.keys(HEROES).slice(i % 6, i % 6 + n), { reach: i % 2 ? 'sides' : 'any', teams: n > 3 && i % 3 ? Array.from({ length: n }, (_, s) => s % 2) : null });
+    for (let turns = 0; !g.over; turns++) {
+      assert.ok(turns < 2000, 'the match never ends');
+      const me = g.players[g.turn], before = me.cards, logN = g.logN;
+      hurry(g, g.turn);
+      assert.equal(me.cards, before + 1);
+      const line = g.log.find(l => l.n === logN + 1);
+      if (line) assert.equal(line.text, '{h} ran out of time.');
+      const card = g.log.find(l => l.n === logN + 2)?.c;
+      if (card) played.add(card);
+    }
+  }
+  assert.ok(played.size > 100, `only ${played.size} different cards`);
+});
+
 test('online rooms: join, seat secrets and host-only actions', async () => {
   process.env.PORT = '0';
   const { server } = await import('./server.js');
@@ -595,6 +613,12 @@ test('online rooms: join, seat secrets and host-only actions', async () => {
   assert.equal((await act(a, 'rules', { reach: 'sides', teams: 9 })).status, 400);
   assert.equal((await act(a, 'rules', { reach: 'sides', teams: 2 })).status, 200);
   assert.deepEqual((await next(s => s.teams)).state.seats.map(s => s.team), [0, 1]);
+  assert.equal((await act(b, 'mix')).status, 400);
+  assert.equal((await act(a, 'mix')).status, 200);
+  await next(s => s.seats[0].team === 1 && s.seats[1].team === 0); // two players always swap
+  assert.equal((await act(a, 'mix')).status, 200);
+  assert.equal((await act(a, 'rules', { reach: 'sides', teams: 2, clock: 7 })).status, 400);
+  assert.equal((await act(a, 'rules', { reach: 'sides', teams: 2, clock: 15 })).status, 200);
   assert.equal((await act(a, 'team', { seat: 1, team: 0 })).status, 200);
   assert.equal((await act(a, 'start')).error, 'Put players on at least 2 teams.');
   assert.equal((await act(a, 'team', { seat: 1, team: 1 })).status, 200);
@@ -606,6 +630,10 @@ test('online rooms: join, seat secrets and host-only actions', async () => {
   const big = await post('/api/create', { name: 'Host' });
   for (let i = 2; i <= 12; i++) assert.ok((await post('/api/join', { code: big.code, name: `P${i}` })).token, `seat ${i}`);
   assert.equal((await post('/api/join', { code: big.code, name: 'P13' })).error, 'That room is full.');
+  const all = await listen(big);
+  assert.equal((await post('/api/act', { code: big.code, token: big.token, type: 'mix' })).status, 200);
+  const sides = (await all(s => s.teams === 2)).state.seats.map(s => s.team);
+  assert.equal(sides.filter(t => t === 0).length, 6);
 
   const { state, line } = await next(s => s.g);
   assert.deepEqual([state.g.reach, state.g.players.map(p => p.team)], ['sides', [0, 1]]);
@@ -617,6 +645,15 @@ test('online rooms: join, seat secrets and host-only actions', async () => {
   assert.equal((await act({ token: 'gone' }, 'hello')).status, 400);
   const waiting = state.g.actor === 0 ? b : a;
   assert.equal((await act(waiting, 'end')).error, 'It is not your turn.');
+
+  // nobody plays: 15 seconds later the server plays a random card
+  assert.ok(state.left > 13_000 && state.left <= 15_000);
+  assert.ok(!state.g.log.some(l => l.text === '{h} ran out of time.'));
+  mock.timers.enable({ apis: ['Date'], now: Date.now() + 15_100 });
+  const late = (await next(s => s.g?.log.some(l => l.text === '{h} ran out of time.'))).state;
+  mock.timers.reset();
+  assert.equal(late.g.players[state.g.actor].cards, 1);
+  assert.equal(late.left, 15_000);
 
   stop.abort();
   server.close();

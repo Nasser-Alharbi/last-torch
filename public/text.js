@@ -29,6 +29,7 @@ export const HELP = [
   ['Final hit', 'Land the hit that takes a hero down, and you mend 4 and draw 2.'],
   ['Slippers', 'Once you fall, you can throw one slipper each round. It takes 1 ward or 1 life, but never the last life.'],
   ['Room settings', 'The host can let everyone attack anyone, or only the nearest enemy on the left and right. Powers that hit every enemy still reach them all. The host can also make teams. Smaller teams start with more life.'],
+  ['Time limit', 'The host picks how many seconds each player gets for a card. When the time runs out, a random card is played.'],
   ['Away players', 'If someone disconnects for 30 seconds, or takes longer than 2 minutes on a turn, the computer plays for them.'],
 ];
 
@@ -277,6 +278,13 @@ export const AR = {
   'Tap a team name in the player list to move that player.': 'اضغط اسم الفريق في قائمة اللاعبين لنقل اللاعب.',
   'Only the host can change these.': 'المضيف فقط يغيّر هذه الإعدادات.',
   'Change team': 'تغيير الفريق',
+  'Random teams': 'فرق عشوائية',
+  'Seconds for each card': 'الثواني لكل بطاقة',
+  'No limit': 'بلا حد',
+  'Seconds left': 'الثواني الباقية',
+  '{h} ran out of time.': 'انتهى وقت {h}.',
+  'Time limit': 'حد الوقت',
+  'The host picks how many seconds each player gets for a card. When the time runs out, a random card is played.': 'يختار المضيف عدد الثواني لكل بطاقة. إذا انتهى الوقت، تُلعب بطاقة عشوائية.',
   'Put players on at least 2 teams.': 'وزّع اللاعبين على فريقين على الأقل.',
   'Unknown reaction.': 'عبارة غير معروفة.',
   'One reaction at a time.': 'عبارة واحدة كل مرة.',

@@ -72,6 +72,7 @@ const SOUNDS = {
   earn() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, f, 0.5, { type: 'triangle', gain: 0.2, wait: i * 0.07 })); hiss(5000, 9000, 0.6, { gain: 0.08, wait: 0.2 }); },
   slap() { hiss(2600, 700, 0.09, { gain: 0.9 }); tone(420, 130, 0.12, { type: 'square', gain: 0.18 }); tone(880, 620, 0.18, { gain: 0.15, wait: 0.12 }); },
   pick() { tone(620, 760, 0.06, { gain: 0.15 }); },
+  tick() { tone(1050, 800, 0.12, { type: 'triangle', gain: 0.8 }); },
   pop() { tone(420, 940, 0.09, { gain: 0.25 }); },
   heart() { for (const wait of [0, 0.22, 0.9, 1.12]) tone(72, 44, 0.18, { type: 'triangle', gain: 0.8, wait }); },
   // One sound per kind of power

@@ -56,7 +56,7 @@ export const targets = (g, me) => { const foes = enemies(g, me); return g.reach 
 /** Whose decision the game is waiting for. */
 export const actor = g => g.over ? -1 : g.turn;
 
-function shuffle(list) {
+export function shuffle(list) {
   for (let i = list.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [list[i], list[j]] = [list[j], list[i]];
@@ -516,6 +516,14 @@ function moves(g, seat) {
     for (const pick of CARDS[card].power === 'graveSong' && graveCards(g).length ? unique(graveCards(g)) : [undefined])
       for (const target of aims(needsTarget(g, me, card, pick))) list.push({ type: 'play', card, pick, target });
   return list;
+}
+
+/** Time ran out: play a random card at a random target, among the moves that are allowed. */
+export function hurry(g, seat) {
+  const any = list => list[Math.floor(Math.random() * list.length)];
+  const cards = moves(g, seat).filter(m => m.type === 'play'), { card } = any(cards);
+  say(g, '{h} ran out of time.', { h: g.players[seat].hero });
+  apply(g, seat, any(cards.filter(m => m.card === card)));
 }
 
 function worth(p) {

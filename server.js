@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { randomInt, randomUUID } from 'node:crypto';
 import { networkInterfaces } from 'node:os';
 import { SAY } from './public/text.js';
-import { HEROES, SEATS, newGame, apply, view, bot, actor, Illegal } from './game.js';
+import { HEROES, SEATS, newGame, apply, view, bot, actor, hurry, shuffle, Illegal } from './game.js';
 
 const MAX_ROOMS = 500, MAX_BODY = 2048;
 const AWAY_MS = 30_000, IDLE_TURN_MS = 120_000, EMPTY_ROOM_MS = 600_000;
@@ -39,12 +39,15 @@ const human = name => ({ token: randomUUID(), name, hero: null, bot: false, stre
 const away = seat => seat.bot || (!seat.streams.size && Date.now() - seat.seen > AWAY_MS);
 const hostOf = room => room.seats.findIndex(s => !s.bot);
 
+/** Milliseconds the player has left for this card, or null when nobody is being timed. */
+const timeLeft = room => room.g && !room.g.over && room.clock && !away(room.seats[actor(room.g)]) ? Math.max(0, room.since + room.clock * 1000 - Date.now()) : null;
+
 function push(room) {
   const lan = process.env.NODE_ENV === 'production' ? undefined : lanAddress(); // only useful when hosting from home
   const seats = room.seats.map(s => ({ name: s.name, hero: s.hero, bot: s.bot, away: !s.bot && !s.streams.size, wins: s.wins ?? 0, team: s.team ?? null }));
   room.seats.forEach((seat, you) => {
     if (!seat.streams.size) return;
-    const data = JSON.stringify({ code: room.code, you, host: hostOf(room), seats, reach: room.reach, teams: room.teams, lan: lan && `http://${lan}:${server.address().port}`,
+    const data = JSON.stringify({ code: room.code, you, host: hostOf(room), seats, reach: room.reach, teams: room.teams, clock: room.clock, left: timeLeft(room), lan: lan && `http://${lan}:${server.address().port}`,
       g: room.g && view(room.g, you) });
     for (const res of seat.streams) res.write(`data: ${data}\n\n`);
   });
@@ -62,6 +65,9 @@ function sortTeams(room) {
 function changed(room) {
   room.moved = Date.now();
   if (!room.g) sortTeams(room);
+  // the clock starts again for each card, but not when someone else throws a slipper
+  const card = room.g && [room.g.round, room.g.turn, room.g.played].join();
+  if (card !== room.card) Object.assign(room, { card, since: room.moved });
   if (room.g?.over && !room.g.counted) { room.g.counted = true; const { players, winner } = room.g; room.seats.forEach((s, i) => { if (i === winner || (players[i].team !== null && players[i].team === players[winner].team)) s.wins = (s.wins ?? 0) + 1; }); }
   push(room);
 }
@@ -76,7 +82,7 @@ function create(body) {
   const seat = human(cleanName(body.name));
   let code;
   do code = Array.from({ length: 5 }, () => LETTERS[randomInt(LETTERS.length)]).join(''); while (rooms.has(code));
-  rooms.set(code, { code, reach: 'any', teams: 0, seats: [seat], g: null, moved: Date.now(), used: Date.now() });
+  rooms.set(code, { code, reach: 'any', teams: 0, clock: 30, seats: [seat], g: null, moved: Date.now(), used: Date.now() });
   return { code, token: seat.token };
 }
 
@@ -124,11 +130,21 @@ function act(body) {
       need(!room.seats.some(s => s !== seat && s.hero === body.hero), 'Someone already took that hero.');
       seat.hero = body.hero;
       break;
-    case 'rules':
+    case 'rules': {
       lobby(); host();
-      if (!['any', 'sides'].includes(body.reach) || ![0, 2, 3, 4].includes(body.teams)) throw new Illegal('Unknown setting.');
-      Object.assign(room, { reach: body.reach, teams: body.teams });
+      const { reach, teams, clock = room.clock } = body;
+      if (!['any', 'sides'].includes(reach) || ![0, 2, 3, 4].includes(teams) || ![0, 15, 30, 60].includes(clock)) throw new Illegal('Unknown setting.');
+      Object.assign(room, { reach, teams, clock });
       break;
+    }
+    case 'mix': {
+      lobby(); host();
+      need(room.seats.length > 1, 'You need at least 2 players.');
+      room.teams ||= 2;
+      const before = room.seats.map(s => s.team).join();
+      do shuffle([...room.seats]).forEach((s, i) => { s.team = i % room.teams; }); while (room.seats.map(s => s.team).join() === before); // a press always changes something
+      break;
+    }
     case 'team':
       lobby(); host();
       need(Number.isInteger(body.seat) && room.seats[body.seat] && Number.isInteger(body.team) && body.team >= 0 && body.team < room.teams, 'Unknown setting.');
@@ -246,7 +262,8 @@ function tick() {
       if (here.length < room.seats.length && here.some(s => !s.bot)) { room.seats = here; changed(room); }
     } else if (!room.g.over) {
       const seat = actor(room.g), waited = now - room.moved;
-      if (waited > (away(room.seats[seat]) ? botDelay(room) : IDLE_TURN_MS)) {
+      if (timeLeft(room) === 0) { hurry(room.g, seat); changed(room); }
+      else if (waited > (away(room.seats[seat]) ? botDelay(room) : IDLE_TURN_MS)) {
         const standing = () => room.g.players.filter(p => p.alive).length, before = standing();
         apply(room.g, seat, bot(room.g, seat));
         changed(room);

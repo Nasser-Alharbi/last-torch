@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate"><!-- the Translate box covers the top buttons; the game has its own language button -->
 <title>Last Torch</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpath d='M30 2c4 16 20 22 18 38-1 12-10 18-18 18s-18-6-18-18C12 28 24 24 30 2Z' fill='%23f3a23f'/%3E%3C/svg%3E">
 <style>
@@ -76,6 +77,7 @@ button.panel.aim { border-color: var(--blood); box-shadow: 0 0 0 3px #ef726355; 
 .mid { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 84px; }
 .torch { display: flex; align-items: center; gap: 8px; } .torch svg { width: 48px; } .torch strong { font-size: 1.7rem; line-height: 1; display: block; }
 .flame { transform-origin: 30px 58px; transform: scale(calc(.35 + var(--lit) * .65)); transition: transform 1s; } .out .flame { transform: scale(0); }
+.clock { flex: none; min-width: 2.2em; padding: 2px 6px; border: 2px solid var(--edge); border-radius: 99px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; } .clock.hurry { border-color: var(--blood); background: #b3261e; color: #fff; animation: low .5s ease-in-out infinite alternate; }
 .status { font-size: 1.2rem; max-width: 26em; } .status:focus { outline: none; }
 .me { display: grid; grid-template-columns: 128px minmax(0, 1fr) minmax(0, 1.25fr); align-items: stretch; }
 .me .face { border-radius: 4px 0 0 4px; } .me .face svg { width: 100%; height: 100%; min-height: 128px; } .me .stats { align-content: center; }
@@ -108,7 +110,7 @@ button.panel.aim { border-color: var(--blood); box-shadow: 0 0 0 3px #ef726355; 
 .moment svg { width: min(52vw, 45vh, 270px); border: 3px solid var(--hero); border-radius: 8px; box-shadow: 0 0 90px var(--hero); animation: flare .5s cubic-bezier(.2, 1.4, .4, 1); }
 .moment strong { font-size: clamp(2.1rem, 8vw, 4.2rem); line-height: 1; }
 @keyframes dim { 0%, 100% { opacity: 0; } 12%, 82% { opacity: 1; } } @keyframes flare { from { transform: scale(.6); } }
-.toast { position: fixed; z-index: 9; left: 50%; bottom: 20px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 10px 18px; border-radius: 4px; background: var(--bone); color: var(--ink); } .toast:empty { display: none; }
+.toast { position: fixed; z-index: 9; left: 50%; bottom: 20px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 10px 18px; border-radius: 4px; background: var(--bone); color: var(--ink); pointer-events: none; } .toast:empty { display: none; }
 dialog { max-width: 620px; width: calc(100vw - 32px); max-height: 85dvh; border: 1px solid var(--edge); border-radius: 8px; background: var(--slab); color: var(--bone); padding: 20px; }
 dialog::backdrop { background: #000b; } dialog p { margin: 10px 0; } dialog .hand { flex-wrap: wrap; }
 
@@ -311,7 +313,7 @@ function sitDown(s) {
   history.replaceState(null, '', '#' + seat.code);
   stream?.close();
   stream = new EventSource('/api/events?' + new URLSearchParams(seat));
-  stream.onmessage = e => { offline = false; const before = S; S = JSON.parse(e.data); fresh = newCards(before);
+  stream.onmessage = e => { offline = false; const before = S; S = JSON.parse(e.data); due = performance.now() + S.left; fresh = newCards(before);
     if (!(sel && S.g?.actor === S.you && S.g.players[S.you].hand.includes(sel.card))) sel = null;
     render(); fresh = []; if (S.g && !before?.g) scrollTo(0, 0); celebrate(before); alertTurn(before); };
   stream.addEventListener('say', e => { const { seat: who, x } = JSON.parse(e.data); if (S?.seats[who]) bubble(who, tr(SAY[x]), x); });
@@ -378,8 +380,21 @@ function render() {
   app.replaceChildren(...(!S ? [home()] : [topBar(), g ? table(g) : lobby()]));
   if (focus) app.querySelector(`[data-k="${CSS.escape(focus)}"]:not(:disabled)`)?.focus({ preventScroll: true });
   if (slid) app.querySelector('.dock > .hand')?.scrollTo(slid, 0);
+  countDown();
   keepIdle();
 }
+/** The clock changes without a redraw. The last 5 seconds of your own turn tick. */
+let due = 0, shown;
+function countDown() {
+  const clock = app.querySelector('.clock');
+  if (!clock) return;
+  const x = Math.max(0, Math.ceil((due - performance.now()) / 1000)), hurry = x <= 5;
+  clock.textContent = x;
+  clock.classList.toggle('hurry', hurry);
+  if (hurry && x && x !== shown && S.g.actor === S.you) sound('tick');
+  shown = x;
+}
+setInterval(countDown, 200);
 
 function home() {
   const invited = location.hash.slice(1, 6).toUpperCase();
@@ -429,7 +444,7 @@ function lobby() {
   };
   const split = !S.teams || new Set(S.seats.map(s => s.team)).size > 1;
   const ready = S.seats.length > 1 && split && S.seats.every(s => s.bot || s.hero);
-  const rules = more => send('rules', { reach: S.reach, teams: S.teams, ...more });
+  const rules = more => send('rules', { reach: S.reach, teams: S.teams, clock: S.clock, ...more });
   const H = HEROES[shown];
   const powers = where => h('div', { class: `box powers ${where}` }, h('h3', {}, tr(H.name)), h('q', {}, tr(LINES[shown])),
     [...H.powers.map(p => POWERS[p].name), MAJORS[H.major].name].map(name => h('div', { class: `what ${INFO[name].kind}`, vars: { '--hero': H.color } }, svg(art(name), 'art'), h('div', {}, h('b', {}, tr(name)), h('p', {}, tr(INFO[name].text))))));
@@ -457,7 +472,9 @@ function lobby() {
       h('div', { class: 'box' }, h('h3', {}, tr('Room settings')),
         choices(tr('Who you can attack'), 'reach', S.reach, [['any', tr('Anyone')], ['sides', tr('Left and right only')]], reach => rules({ reach })),
         choices(tr('Teams'), 'teams', S.teams, [[0, tr('No teams')], [2, '2'], [3, '3'], [4, '4']], teams => rules({ teams })),
+        isHost ? h('button', { class: 'btn', 'data-k': 'mix', disabled: S.seats.length < 2, onclick: () => send('mix') }, tr('Random teams')) : null,
         S.teams && isHost ? h('p', { class: 'quiet' }, tr('Tap a team name in the player list to move that player.')) : null,
+        choices(tr('Seconds for each card'), 'clock', S.clock, [[0, tr('No limit')], [15, '15'], [30, '30'], [60, '60']], clock => rules({ clock })),
         isHost ? null : h('p', { class: 'quiet' }, tr('Only the host can change these.'))),
       powers('aside'),
       h('div', { class: 'box' }, h('h3', {}, tr('Basic cards')), h('div', { class: 'basics' }, H.basics.map(([name]) => h('div', {}, svg(art(name), 'art'), h('small', {}, tr(name)), h('span', { class: 'does', html: icons(INFO[name]) })))))));
@@ -554,6 +571,7 @@ function table(g) {
       h('section', { class: `spot ${latest?.t === me.hero ? 'atme' : ''}`, 'aria-label': tr('Last card played') }, latest ? playRow(latest) : h('p', { class: 'quiet' }, tr('No cards played yet.'))),
       h('div', { class: 'dock' }, h('div', { class: 'mid' },
         h('div', { class: `torch ${g.torch ? '' : 'out'}`, title: tr('Rounds of light left') }, svg(FLAME), h('div', {}, h('strong', {}, String(g.torch)), h('span', {}, g.over ? '' : g.torch ? tr('light left') : tr('dark: lose {x} life a turn', { x: darkCost(g) })))),
+        S.left === null ? null : h('span', { class: 'clock', role: 'timer', title: tr('Seconds left') }),
         h('p', { class: 'status', 'aria-live': 'polite' }, status),
         mine ? h('button', { class: 'btn', 'data-k': 'end', onclick: () => sel ? cancel() : send('end') }, sel ? tr('Cancel') : tr('End turn')) : null,
         g.over ? (S.you === S.host ? h('button', { class: 'btn go', onclick: () => send('again') }, tr('New match')) : h('p', { class: 'quiet' }, tr('Waiting for the host.'))) : null),
