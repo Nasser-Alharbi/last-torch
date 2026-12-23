@@ -48,7 +48,12 @@ mkdirSync('shots', { recursive: true });
 let d, close, turnPhone;
 if (kind === 'ios') { // Apple's safaridriver speaks plain WebDriver
   const call = async (method, path, body) => { const r = await (await fetch('http://localhost:4444' + path, { method, body: body && JSON.stringify(body), headers: { 'Content-Type': 'application/json' } })).json(); if (r.value?.error) throw new Error(r.value.error + ': ' + r.value.message); return r.value; };
-  const s = await call('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'Safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': udid } } });
+  const open = () => call('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'Safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': udid } } });
+  let s;
+  for (let i = 1; !s; i++) try { s = await open(); } catch (e) { // Safari can be slow to answer right after the phone starts
+    execFileSync('xcrun', ['simctl', 'io', udid, 'screenshot', `shots/ios-0-try${i}.png`], { stdio: 'ignore' });
+    if (i === 4) throw e; console.log('try', i, e.message.slice(0, 80)); execFileSync('xcrun', ['simctl', 'launch', udid, 'com.apple.mobilesafari']); await sleep(5000);
+  }
   console.log(JSON.stringify(s.capabilities));
   const p = '/session/' + s.sessionId, js = code => call('POST', p + '/execute/sync', { script: 'return ' + code, args: [] }), id = e => Object.values(e)[0];
   d = { go: async u => { await call('POST', p + '/url', { url: 'about:blank' }); await call('POST', p + '/url', { url: u }); }, js,

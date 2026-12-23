@@ -14,6 +14,8 @@ jobs:
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
           xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" | tail -1
           sudo safaridriver --enable
+          open -a Simulator --args -CurrentDeviceUDID "$ID"
+          xcrun simctl launch "$ID" com.apple.mobilesafari; sleep 25
       - name: Play
         run: |
           safaridriver -p 4444 & sleep 3
@@ -30,13 +32,14 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export ANDROID_AVD_HOME="$HOME/avd"; mkdir -p "$ANDROID_AVD_HOME"
           BIN="$ANDROID_HOME/cmdline-tools/latest/bin"; IMG="system-images;android-36;google_apis;x86_64"
           (yes || true) | "$BIN/sdkmanager" --licenses >/dev/null 2>&1 || true
           "$BIN/sdkmanager" "platform-tools" "emulator" "$IMG" | tail -1
           echo no | "$BIN/avdmanager" create avd -n phone -k "$IMG" -d pixel_7
           nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 > emulator.log 2>&1 &
           ADB="$ANDROID_HOME/platform-tools/adb"
-          timeout 400 "$ADB" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          timeout 300 "$ADB" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
           "$ADB" shell settings put secure show_ime_with_hard_keyboard 1
           "$ADB" shell dumpsys package com.android.chrome | grep versionName | head -1
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
