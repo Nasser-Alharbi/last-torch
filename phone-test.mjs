@@ -24,7 +24,7 @@ async function play(d, { url, lang = 'en', bots = 1, teams = 0, tag, seconds = 6
   if (teams) { await tap(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === '${teams}')`); await sleep(600); }
   if (await d.js(`document.querySelectorAll('.seat').length`) <= bots) throw new Error('could not fill the room: ' + out.problems.join(' | '));
   await tap(`document.querySelectorAll('.hero')[3]`); await sleep(500); await d.js(`(scrollTo(0, 0), 1)`); await sleep(300); await d.shot(tag + '-3-room');
-  const say = async n => { await tap(SAY); await sleep(400); await d.js('heard()'); await tap(`document.querySelectorAll('#say .btn')[${n}]`); await sleep(3500); return d.js('heard()'); };
+  const say = async n => { const t = Date.now(); await tap(SAY); await until(`document.querySelector('#say').matches(':popover-open')`, 6000); (out.sayMenuMs ??= []).push(Date.now() - t); await sleep(400); await d.js('heard()'); await tap(`document.querySelectorAll('#say .btn')[${n}]`); await sleep(3500); return d.js('heard()'); };
   out.sound = { afterSaying: await say(0) };
   await tap(MUTE); await sleep(1500); out.sound.muted = await say(1); await tap(MUTE); await sleep(1000); out.sound.unmuted = await say(2);
   await d.js(`(scrollTo(0, 0), 1)`); await sleep(1500); await d.js('heard()'); // the message covers the start button for 4 seconds
@@ -51,7 +51,7 @@ async function play(d, { url, lang = 'en', bots = 1, teams = 0, tag, seconds = 6
 
 // usage: node phone-test.mjs ios <simulator id> | android | local, GAMES=en-5p,ar-12p
 // Passes the live site (or SITE) through, adds a small remote control and a sound meter to the page, and lets the phone's own browser play.
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import http from 'node:http';
 import https from 'node:https';
@@ -102,7 +102,7 @@ if (kind === 'ios') {
       const hit = await js('({ tap: window.lastTap, state: window.ctx?.state })'); log('felt', JSON.stringify(hit)); if (hit.tap) return; }
     try { run('screencapture', '-x', 'shots/desk.png'); } catch {} };
   d.away = async () => { run('xcrun', 'simctl', 'launch', udid, 'com.apple.Preferences'); await sleep(8000); run('xcrun', 'simctl', 'launch', udid, 'com.apple.mobilesafari'); await sleep(8000); };
-  d.shot = async n => { log(n); run('xcrun', 'simctl', 'io', udid, 'screenshot', `shots/${n}.png`); };
+  d.shot = n => /start|typing|aim/.test(n) ? 0 : new Promise(ok => { log(n); execFile('xcrun', ['simctl', 'io', udid, 'screenshot', `shots/${n}.png`], { timeout: 45000, killSignal: 'SIGKILL' }, e => { if (e) log('no picture of', n); ok(); }); }); // the free Macs sometimes hang here
 } else if (kind === 'android') {
   const { writeFileSync } = await import('node:fs'), adb = (...a) => run('adb', ...a);
   adb('reverse', 'tcp:4000', 'tcp:4000');
