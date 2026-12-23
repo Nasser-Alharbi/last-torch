@@ -27,7 +27,7 @@ h1, h2, h3, p { margin: 0; }
 h1 { font-size: clamp(3rem, 11vw, 5.5rem); line-height: .95; font-weight: 700; text-wrap: balance; }
 h2 { font-size: 1.35rem; } h3 { font-size: 1.05rem; }
 button, input { font: inherit; color: inherit; }
-button { cursor: pointer; } button:disabled { cursor: default; }
+button, .play { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } button { cursor: pointer; touch-action: manipulation; } button:disabled { cursor: default; }
 :focus-visible { outline: 3px solid var(--flame); outline-offset: 2px; }
 .btn { min-height: 44px; padding: 8px 18px; border: 1px solid var(--edge); border-radius: 4px; background: var(--slab); }
 .btn:hover:not(:disabled) { border-color: var(--flame); }
@@ -46,7 +46,7 @@ svg { display: block; } .glyph { width: 1.1em; height: 1.1em; flex: none; }
 .top b { font-size: 1.15rem; } .top .btn { min-height: 40px; padding: 4px 12px; }
 
 .lobby { max-width: 1120px; margin: auto; padding: 8px 16px 40px; display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr) 330px; }
-.lobby aside, .lobby section { display: grid; gap: 14px; align-content: start; }
+.box.near { display: none; } .lobby aside, .lobby section { display: grid; gap: 14px; align-content: start; }
 .heroes { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; }
 .hero { padding: 0; border: 2px solid var(--edge); border-radius: 6px; overflow: hidden; background: var(--slab); text-align: start; display: flex; flex-direction: column; }
 .hero span { padding: 6px 8px; line-height: 1.2; } .hero small { display: block; color: var(--ash); font-size: .84rem; margin-top: 2px; }
@@ -57,7 +57,9 @@ svg { display: block; } .glyph { width: 1.1em; height: 1.1em; flex: none; }
 
 .table { max-width: 1400px; margin: auto; padding: 0 16px 16px; display: grid; gap: 10px 18px; grid-template-columns: minmax(0, 1fr) 340px; }
 .play { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; }
-.foes { display: flex; gap: 12px; justify-content: center; } 
+.foes { display: flex; gap: 12px; justify-content: center; }
+/* on a computer the dock's parts sit in the column like the rest: enemies, turn, last card, you, your hand */
+.dock { display: contents; } .mid { order: 1; } .awards { order: 2; } .spot { order: 3; } .me { order: 4; } .dock > .hand { order: 5; } .below { display: none; }
 .panel { position: relative; padding: 0; background: #191d22f2; border: 2px solid var(--edge); border-radius: 6px; text-align: start; color: inherit; }
 .panel .face { overflow: hidden; border-radius: 4px 4px 0 0; } .panel.turn { border-color: var(--flame); }
 .panel.dead .face { filter: grayscale(1) brightness(.4); } .panel.dead { opacity: .7; }
@@ -66,7 +68,7 @@ button.panel.aim { border-color: var(--blood); box-shadow: 0 0 0 3px #ef726355; 
 .stats { padding: 7px 10px 10px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; min-width: 0; }
 .who { line-height: 1.15; overflow: hidden; text-overflow: ellipsis; } .who small { display: block; color: var(--ash); font-size: .84rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nums { display: flex; gap: 12px; font-size: 1.12rem; font-weight: 700; font-variant-numeric: tabular-nums; } .nums span { display: flex; align-items: center; gap: 4px; }
-.foe .nums { gap: 6px; font-size: 1rem; } .foe .nums span { gap: 3px; } .foe .nums .glyph { width: 1.05em; height: 1.05em; }
+.foe .nums { flex-wrap: wrap; gap: 0 6px; font-size: 1rem; } .foe .nums span { gap: 3px; } .foe .nums .glyph { width: 1.05em; height: 1.05em; }
 .life { color: var(--blood); } .wardn { color: var(--ward); } .cardsn { color: var(--ash); }
 .fury { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; } .fury i { height: 6px; background: #0c0e11; border-radius: 1px; } .fury i.on { background: var(--flame); }
 .fury.used { opacity: .35; }
@@ -103,7 +105,7 @@ button.panel.aim { border-color: var(--blood); box-shadow: 0 0 0 3px #ef726355; 
 .icon { width: 44px; padding: 0 !important; display: grid; place-content: center; } .icon svg { width: 22px; height: 22px; }
 
 .moment { position: fixed; inset: 0; z-index: 5; display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; padding: 20px; background: #050506d9; pointer-events: none; animation: dim 2.3s forwards; }
-.moment svg { width: min(52vw, 270px); border: 3px solid var(--hero); border-radius: 8px; box-shadow: 0 0 90px var(--hero); animation: flare .5s cubic-bezier(.2, 1.4, .4, 1); }
+.moment svg { width: min(52vw, 45vh, 270px); border: 3px solid var(--hero); border-radius: 8px; box-shadow: 0 0 90px var(--hero); animation: flare .5s cubic-bezier(.2, 1.4, .4, 1); }
 .moment strong { font-size: clamp(2.1rem, 8vw, 4.2rem); line-height: 1; }
 @keyframes dim { 0%, 100% { opacity: 0; } 12%, 82% { opacity: 1; } } @keyframes flare { from { transform: scale(.6); } }
 .toast { position: fixed; z-index: 9; left: 50%; bottom: 20px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 10px 18px; border-radius: 4px; background: var(--bone); color: var(--ink); } .toast:empty { display: none; }
@@ -167,6 +169,18 @@ q { font-style: italic; color: var(--ash); } .basics { display: grid; grid-templ
 .moment { overflow: hidden; } .moment > * { position: relative; z-index: 1; } .moment q { font-size: clamp(1.1rem, 3.4vw, 1.6rem); color: #ffe08a; }
 .moment .rain { position: absolute; z-index: 0; top: -90px; animation: rain 1.7s linear backwards; opacity: .55; } .moment .rain svg { width: 96px; height: 58px; border: 0; border-radius: 6px; box-shadow: none; animation: none; } @keyframes rain { to { transform: translateY(125vh) rotate(var(--turn)); } }
 
+/* heroes: every portrait is a body, a head, eyes and sometimes a prop, moving on their own */
+.hero-art :is(.head, .body) { transform-box: view-box; transform-origin: 60px 96px; } .hero-art :is(.prop, .eye, .gear) { transform-box: fill-box; transform-origin: center; }
+:is(.panel:not(.dead) > .face, .hero.mine, .hero:hover, .moment) .hero-art { & .body { animation: idle-body 3.4s ease-in-out var(--beat) infinite; } & .head { animation: idle-head 3.4s ease-in-out var(--beat) infinite; } & .prop { animation: idle-prop 2.7s ease-in-out var(--beat) infinite; } & .eye { animation: idle-blink 4.7s var(--beat) infinite; } & .gear { animation: idle-gear 6s linear infinite; } & .crest { animation: idle-crest .9s ease-in-out infinite; } }
+.crowd .panel:not(.turn) .hero-art * { animation: none !important; } /* a full table would be too much work for a phone */
+@keyframes idle-body { 50% { transform: translateY(-1.2px) scale(1.018); } } @keyframes idle-head { 30% { transform: translateY(-1.8px) rotate(-1.3deg); } 70% { transform: translateY(.6px) rotate(1.3deg); } } @keyframes idle-prop { 50% { transform: translateY(-2.4px) rotate(3deg); } }
+@keyframes idle-blink { 0%, 93%, 100% { transform: none; } 95.5%, 97% { transform: scaleY(.08); } } @keyframes idle-gear { to { transform: rotate(360deg); } } @keyframes idle-crest { 25% { transform: scale(.97, 1.04) skewX(2deg); } 75% { transform: scale(1.03, .98) skewX(-3deg); } }
+.panel.dead .hero-art { & .head { transform: translate(5px, 20px) rotate(24deg); } & .body { transform: translateY(12px) rotate(4deg); } & .prop { transform: translate(8px, 24px) rotate(70deg); } & .eye { transform: scaleY(.12); } }
+.ring { position: fixed; z-index: 7; width: 120px; height: 120px; border-radius: 50%; border: 7px solid var(--hero); box-shadow: 0 0 18px var(--hero), inset 0 0 14px #fff8; pointer-events: none; }
+.moment > .hero-art { animation: enter .55s cubic-bezier(.15, 1.3, .4, 1) backwards; } @keyframes enter { from { transform: translateX(-70vw) scale(1.5) rotate(-9deg); opacity: 0; } }
+.moment strong { animation: slam .42s .3s cubic-bezier(.2, 1.5, .4, 1) backwards; text-shadow: 0 4px 0 #000, 0 0 34px var(--hero); } @keyframes slam { from { transform: scale(3.4); opacity: 0; } }
+.moment > .rays { position: absolute; z-index: 0; inset: -60%; opacity: .3; background: repeating-conic-gradient(var(--hero) 0 7deg, transparent 7deg 18deg); mask-image: radial-gradient(circle, #000, transparent 62%); animation: rays 14s linear infinite; } @keyframes rays { to { transform: rotate(360deg); } }
+
 .team { display: inline-block; padding: 0 8px; border-radius: 3px; background: var(--team); color: #14171b; font-size: .8rem; font-weight: 700; line-height: 1.5; } .swap { padding: 4px; min-height: 36px; border: 1px dashed var(--ash); border-radius: 5px; background: none; } .seat { align-items: center; }
 .foe.mate { opacity: .85; border-style: dashed; border-color: var(--team); } .choices { display: grid; gap: 6px; } .choices .btn { padding: 6px 14px; } .choices .btn.on { background: #53290f; border-color: var(--flame); opacity: 1; }
 /* big tables: smaller opponent panels in rows */
@@ -178,21 +192,38 @@ q { font-style: italic; color: var(--ash); } .basics { display: grid; grid-templ
 [dir=rtl] .me .face { border-radius: 0 4px 4px 0; }
 .float, .code, [readonly] { direction: ltr; }
 
-@media (max-width: 860px) {
-  .lobby, .table { grid-template-columns: minmax(0, 1fr); } .lobby { padding-inline: 12px; } .table { padding-inline: 10px; gap: 10px; } .play { gap: 8px; }
+@media (max-width: 860px), (max-height: 500px) {
+  .lobby, .table { grid-template-columns: minmax(0, 1fr); } .lobby { padding-inline: 12px; gap: 14px; } .table { padding-inline: 10px; gap: 10px; } .play { gap: 8px; }
   .heroes { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; } .hero span { font-size: .8rem; line-height: 1.2; padding: 4px; } .hero small { display: none; } .hero.taken small { display: block; }
-  .lobby { padding-bottom: 90px; } .lobby .go { position: fixed; z-index: 3; inset: auto 12px 12px; box-shadow: 0 0 0 12px #14171b; }
+  .lobby { padding-bottom: 90px; } .lobby .go { position: fixed; z-index: 3; inset: auto 12px 12px; box-shadow: 0 0 0 12px #14171b; } .lobby .go:disabled { opacity: 1; background: #4a3a22; border-color: #4a3a22; color: #b9ab90; }
+  /* the invite comes first, and a hero's powers open right under the row that was tapped */
+  .lobby aside { display: contents; } .room { order: -1; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 8px 12px; } .room p:first-of-type, .room input { display: none; } .room .quiet { grid-column: 1 / -1; }
+  .heroes { grid-auto-flow: dense; } .box.near { display: grid; grid-column: 1 / -1; scroll-margin-bottom: 84px; padding: 10px; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); } .near h3, .near q { grid-column: 1 / -1; } .box.aside { display: none; }
   .log { max-height: 420px; }
+}
+/* phones, upright or sideways: turn, own hero and hand stay on screen */
+@media (max-width: 560px), (max-height: 500px) {
+  .home { padding-top: 2vh; gap: 14px; } .home .mark { width: 50px; }
+  .dock { order: 5; position: sticky; bottom: 0; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; margin-inline: -10px; padding: 6px 10px 0; background: #0b0d10f5; border-top: 1px solid var(--edge); }
+  .mid { min-height: 40px; gap: 10px; } .mid .btn { min-height: 40px; padding: 4px 12px; white-space: nowrap; } .status { flex: 1; font-size: 1rem; line-height: 1.25; } .torch { gap: 5px; } .torch svg { width: 22px; } .torch strong { font-size: 1.3rem; } .torch:not(.out) div span { display: none; } .torch.out { max-width: 40%; font-size: .85rem; line-height: 1.2; }
+  .me { display: flex; align-items: center; } .me .face { flex: none; width: 36px; height: 36px; } .me .face svg { min-height: 0; } .me .stats { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 3px 10px; } .me .who :is(b, small) { display: none; } .me .fury { flex: 1; min-width: 70px; } .me .major { display: none; }
+  .below { display: block; order: 6; } .major { margin: 0; grid-template-columns: 78px minmax(0, 1fr); }
+  .spot { min-height: 0; } .spot .played { gap: 4px; padding: 6px 8px; } .spot .what { grid-template-columns: 72px minmax(0, 1fr); } .spot .art { height: 42px; } .hand { justify-content: flex-start; padding-block: 9px 8px; } .card { flex-basis: 132px; min-height: 150px; } .card p { font-size: .9rem; line-height: 1.22; } .card small { display: none; } .card .art { height: 56px; } .card .medal { top: 34px; } .card.major .art { height: 66px; } .card.major .medal { top: 42px; }
+  .stats { padding: 6px; } .foes { gap: 6px; } .foe .nums { gap: 0 5px; font-size: .95rem; } .foe .nums span { gap: 2px; } .foe .nums .glyph { width: 1em; height: 1em; } .foe .who { font-size: .92rem; }
+  .foes.four { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .four .foe, .four .foe .face svg { height: 100%; } .four .foe { grid-template-columns: 54px minmax(0, 1fr); } .four .stats { gap: 3px; }
+  .foes.crowd { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; } .crowd .foe { grid-template-columns: 30px minmax(0, 1fr); } .crowd .foe .face svg { height: 30px; } .crowd .stats { display: contents; } .crowd .who { padding: 2px 4px; font-size: .8rem; } .crowd .who small { display: none; } .crowd .nums, .crowd .fury, .crowd .fx { grid-column: 1 / -1; margin: 2px 5px; } .crowd .nums { font-size: .85rem; justify-content: space-between; gap: 0 2px; }
 }
 @media (max-width: 560px) {
   .heroes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .top { padding-inline: 10px; } .top > b { display: none; } .top .row { flex: 1; gap: 5px; justify-content: space-between; } .top .btn { padding: 4px 8px; font-size: .88rem; white-space: nowrap; }
-  .foes { gap: 6px; } .foe { display: block; } .foe .face svg { height: 74px; } .stats { padding: 6px; } .foe .nums { gap: 5px; font-size: .95rem; } .foe .nums span { gap: 2px; } .foe .nums .glyph { width: 1em; height: 1em; } .foe .who { font-size: .92rem; }
-  .mid { min-height: 60px; gap: 10px; } .status { font-size: 1.05rem; } .torch svg { width: 34px; }
-  .me { grid-template-columns: 84px minmax(0, 1fr); } .major { grid-column: 1 / -1; margin: 0 8px 8px; } .me .face svg { min-height: 90px; }
-  .foes.crowd { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; } .crowd .foe { display: grid; grid-template-columns: 30px minmax(0, 1fr); } .crowd .foe .face svg { height: 30px; } .crowd .stats { display: contents; } .crowd .who { padding: 2px 4px; font-size: .8rem; } .crowd .who small { display: none; } .crowd .nums, .crowd .fury, .crowd .fx { grid-column: 1 / -1; margin: 2px 5px; } .crowd .nums { font-size: .85rem; justify-content: space-between; gap: 2px; }
-  .major { grid-template-columns: 78px minmax(0, 1fr); } .spot { min-height: 0; }
-  .hand { justify-content: flex-start; } .play > .hand { position: sticky; bottom: 0; z-index: 3; margin-inline: -10px; padding-inline: 10px; background: linear-gradient(transparent, #0b0d10 14px); } .card { flex-basis: 128px; min-height: 160px; }
+  .foes:not(.crowd, .four) .foe { display: block; } .foes:not(.crowd, .four) .face svg { height: 74px; }
+}
+/* sideways: enemies in one row, and cards lie down with their picture beside the words */
+@media (max-height: 500px) and (min-width: 561px) {
+  .top { padding-block: 4px; } .top .btn { min-height: 36px; }
+  .dock { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .dock > .hand { grid-column: 1 / -1; padding-block: 8px 6px; }
+  .foe { grid-template-columns: 54px minmax(0, 1fr); } .foes.four { grid-template-columns: repeat(4, minmax(0, 1fr)); } .foes.crowd { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .card, .card.major { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-content: start; gap: 2px 8px; flex-basis: 200px; min-height: 96px; } .card > :not(.medal) { grid-column: 2; } .card .art, .card.major .art { grid-area: 1 / 1 / span 9; height: 48px; } .card .medal, .card.major .medal { top: 46px; inset-inline: 30px auto; width: 28px; height: 28px; } .card p { font-size: .85rem; } .card b { padding-bottom: 2px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } }
 </style>
@@ -209,7 +240,7 @@ import { HEROES, CARDS, POWERS, MAJORS, FURY, SEATS, MAJOR_CARD, darkCost, needs
 import { portrait, GLYPHS, FLAME } from '/art.js';
 import { picture } from '/pictures.js';
 import { AR, WORDS, FX, HELP, SAY, LINES, TEAMS } from '/text.js';
-import { sound, muted, setMuted, burst, number, shake, slash, glow, fly, stamp, beam, flash, confetti, THEME } from '/fx.js';
+import { sound, powerSound, saySound, muted, setMuted, burst, number, shake, slash, glow, fly, stamp, beam, flash, confetti, act, ring, scene, keepIdle, THEME } from '/fx.js';
 
 const $ = id => document.getElementById(id);
 const app = $('app');
@@ -282,16 +313,16 @@ function sitDown(s) {
   stream = new EventSource('/api/events?' + new URLSearchParams(seat));
   stream.onmessage = e => { offline = false; const before = S; S = JSON.parse(e.data); fresh = newCards(before);
     if (!(sel && S.g?.actor === S.you && S.g.players[S.you].hand.includes(sel.card))) sel = null;
-    render(); fresh = []; celebrate(before); alertTurn(before); };
-  stream.addEventListener('say', e => { const { seat: who, x } = JSON.parse(e.data); if (S?.seats[who]) bubble(who, tr(SAY[x])); });
+    render(); fresh = []; if (S.g && !before?.g) scrollTo(0, 0); celebrate(before); alertTurn(before); };
+  stream.addEventListener('say', e => { const { seat: who, x } = JSON.parse(e.data); if (S?.seats[who]) bubble(who, tr(SAY[x]), x); });
   stream.onerror = () => {
     if (!offline) { offline = true; toast('Connection lost. Reconnecting…'); }
     if (stream.readyState === EventSource.CLOSED) setTimeout(retry, 1500, seat);
   };
 }
 /** What a player says pops up over their hero, or at the bottom of the screen in the lobby. */
-function bubble(who, text) {
-  sound('pop');
+function bubble(who, text, x) {
+  saySound(x, S.seats[who].hero);
   const panel = app.querySelector(`[data-seat="${who}"]`);
   if (!panel) return toast(`${seatName(S.seats[who])}: ${text}`);
   const box = panel.getBoundingClientRect(), el = h('div', { class: 'bubble', role: 'status', vars: { left: `${Math.max(70, Math.min(innerWidth - 70, box.left + box.width / 2))}px`, top: `${Math.max(8, box.top + 6)}px` } }, text);
@@ -331,19 +362,29 @@ async function leave() {
 }
 
 /* ---------- Screens ---------- */
+// Drawing replaces every button, so drawing between a finger's press and its click would swallow the tap: wait for the click.
+let tapUntil = 0, later;
+addEventListener('pointerdown', () => { tapUntil = performance.now() + 2000; }, true);
+for (const up of ['pointerup', 'pointercancel']) addEventListener(up, () => { tapUntil = performance.now() + 80; }, true);
+addEventListener('click', () => { tapUntil = 0; }, true);
 function render() {
-  const focus = document.activeElement?.dataset?.k;
+  clearTimeout(later);
+  if (performance.now() < tapUntil) { later = setTimeout(render, 40); return; }
+  const focus = document.activeElement?.dataset?.k, slid = app.querySelector('.dock > .hand')?.scrollLeft;
   const g = S?.g;
   document.body.style.setProperty('--lit', g ? Math.min(1, g.torch / g.light) : 1);
   if ($('grave').open) $('grave').close();
   app.replaceChildren(...(!S ? [home()] : [topBar(), g ? table(g) : lobby()]));
-  if (focus) app.querySelector(`[data-k="${CSS.escape(focus)}"]:not(:disabled)`)?.focus();
+  if (focus) app.querySelector(`[data-k="${CSS.escape(focus)}"]:not(:disabled)`)?.focus({ preventScroll: true });
+  if (slid) app.querySelector('.dock > .hand')?.scrollTo(slid, 0);
+  keepIdle();
 }
 
 function home() {
   const invited = location.hash.slice(1, 6).toUpperCase();
-  const name = h('input', { value: draft.name, oninput() { draft.name = this.value; }, maxlength: 16, autocomplete: 'nickname', required: true });
-  const code = h('input', { class: 'code', maxlength: 5, 'aria-label': tr('Room code'), placeholder: tr('Room code'), autocomplete: 'off', value: draft.code || invited, oninput() { draft.code = this.value; } });
+  const enter = e => { if (e.key === 'Enter') { e.preventDefault(); e.target.form.requestSubmit(); } }; // two boxes and no submit button: browsers ignore Enter
+  const name = h('input', { value: draft.name, oninput() { draft.name = this.value; }, onkeydown: enter, enterkeyhint: 'go', maxlength: 16, autocomplete: 'nickname', required: true });
+  const code = h('input', { class: 'code', maxlength: 5, 'aria-label': tr('Room code'), placeholder: tr('Room code'), autocomplete: 'off', value: draft.code || invited, oninput() { draft.code = this.value; }, onkeydown: enter, enterkeyhint: 'go' });
   const go = async (path, body) => name.reportValidity() && sitDown(await post(path, { name: name.value, ...body }));
   const solo = async () => {
     if (!name.value.trim()) { name.value = draft.name = tr('Player'); }
@@ -377,29 +418,31 @@ const seatName = s => s.bot && s.name === 'Computer' ? tr('Computer') : s.name;
 
 function lobby() {
   const mine = S.seats[S.you].hero, isHost = S.you === S.host;
-  look ??= mine ?? Object.keys(HEROES)[0];
+  const shown = look ?? mine ?? Object.keys(HEROES)[0];
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
   const link = h('input', { readonly: true, 'aria-label': tr('Invite link'), value: `${local && S.lan ? S.lan : location.origin}/#${S.code}`, onfocus() { this.select(); } });
   const copy = async () => {
     try { await navigator.clipboard.writeText(link.value); }
-    catch { link.select(); if (!document.execCommand('copy')) return toast('Select the link and copy it.'); }
+    catch { link.style.display = 'block'; link.select(); if (!document.execCommand('copy')) return toast('Select the link and copy it.'); }
     toast('Invite link copied.');
   };
   const split = !S.teams || new Set(S.seats.map(s => s.team)).size > 1;
   const ready = S.seats.length > 1 && split && S.seats.every(s => s.bot || s.hero);
   const rules = more => send('rules', { reach: S.reach, teams: S.teams, ...more });
-  const H = HEROES[look];
+  const H = HEROES[shown];
+  const powers = where => h('div', { class: `box powers ${where}` }, h('h3', {}, tr(H.name)), h('q', {}, tr(LINES[shown])),
+    [...H.powers.map(p => POWERS[p].name), MAJORS[H.major].name].map(name => h('div', { class: `what ${INFO[name].kind}`, vars: { '--hero': H.color } }, svg(art(name), 'art'), h('div', {}, h('b', {}, tr(name)), h('p', {}, tr(INFO[name].text))))));
   return h('div', { class: 'lobby' },
     h('section', {}, h('div', { class: 'row' }, h('h2', {}, mine ? tr('Your hero') : tr('Choose your hero')), h('button', { class: 'btn', 'data-k': 'surprise', onclick: surprise }, tr('Surprise me'))),
-      h('div', { class: 'heroes' }, Object.entries(HEROES).map(([id, x]) => {
+      h('div', { class: 'heroes' }, Object.entries(HEROES).flatMap(([id, x]) => {
         const owner = S.seats.find((s, i) => s.hero === id && i !== S.you);
         const b = h('button', { class: `hero ${id === mine ? 'mine' : ''} ${owner ? 'taken' : ''}`, 'data-k': id, 'aria-pressed': String(id === mine), html: portrait(id),
-          onclick: () => { look = id; owner ? render() : send('hero', { hero: id }); } });
+          onclick: () => { look = id; render(); app.querySelector('.near')?.scrollIntoView({ block: 'nearest' }); if (!owner) send('hero', { hero: id }); } });
         b.append(h('span', {}, tr(x.name), h('small', {}, owner ? tr('Taken by {name}', { name: owner.name }) : tr(x.role))));
-        return b;
+        return id === (look ?? mine) ? [b, powers('near')] : b;
       }))),
     h('aside', {},
-      h('div', { class: 'box' }, h('h2', {}, tr('Room {code}', { code: S.code })), h('p', {}, tr('Send this link to your friends:')), link, h('button', { class: 'btn', onclick: copy }, tr('Copy invite link')),
+      h('div', { class: 'box room' }, h('h2', {}, tr('Room {code}', { code: S.code })), h('p', {}, tr('Send this link to your friends:')), link, h('button', { class: 'btn', onclick: copy }, tr('Copy invite link')),
         local && S.lan ? h('p', { class: 'quiet' }, tr('This link works for people on the same Wi-Fi.')) : null),
       h('div', { class: 'box' }, h('h3', {}, tr('Players ({x} of 12)', { x: S.seats.length })),
         S.seats.map((s, i) => h('div', { class: 'seat' }, h('span', {}, h('bdi', {}, seatName(s)), s.wins ? h('span', { class: 'wins', title: tr('Wins') }, ` ★${s.wins}`) : null, i === S.you ? ` (${tr('you')})` : ''),
@@ -415,8 +458,7 @@ function lobby() {
         choices(tr('Teams'), 'teams', S.teams, [[0, tr('No teams')], [2, '2'], [3, '3'], [4, '4']], teams => rules({ teams })),
         S.teams && isHost ? h('p', { class: 'quiet' }, tr('Tap a team name in the player list to move that player.')) : null,
         isHost ? null : h('p', { class: 'quiet' }, tr('Only the host can change these.'))),
-      h('div', { class: 'box powers' }, h('h3', {}, tr(H.name)), h('q', {}, tr(LINES[look])),
-        [...H.powers.map(p => POWERS[p].name), MAJORS[H.major].name].map(name => h('div', { class: `what ${INFO[name].kind}`, vars: { '--hero': H.color } }, svg(art(name), 'art'), h('div', {}, h('b', {}, tr(name)), h('p', {}, tr(INFO[name].text)))))),
+      powers('aside'),
       h('div', { class: 'box' }, h('h3', {}, tr('Basic cards')), h('div', { class: 'basics' }, H.basics.map(([name]) => h('div', {}, svg(art(name), 'art'), h('small', {}, tr(name)), h('span', { class: 'does', html: icons(INFO[name]) })))))));
 }
 
@@ -497,25 +539,26 @@ function table(g) {
       : g.plays === 1 || me.fx.frozen ? tr('Your turn. Play a card.') : tr('Your turn. Cards you can play: {x}.', { x: g.plays }))
     : (me.alive ? '' : tr('You have fallen.') + ' ') + tr("{h}'s turn.", hero(g.actor));
 
+  const major = () => h('div', { class: `major t-${THEME[me.hero]} ${me.earned ? 'ready' : ''}`, vars: { '--hero': HEROES[me.hero].color } },
+    svg(art(M.name), 'art'), h('b', {}, tr(M.name)), h('small', {}, tr(M.text)), h('small', { class: 'when' }, me.earned ? tr('Major power card in play') : tr('Fill your Fury to earn this card ({x} of 8)', { x: me.fury })));
   const history = plays(g), latest = history.findLast(x => x.kind === 'play');
   return h('div', { class: 'table' },
     h('div', { class: 'play' },
-      h('div', { class: `foes ${foes.length > 4 ? 'crowd' : ''}` }, foes.map(p => {
+      h('div', { class: `foes ${foes.length > 4 ? 'crowd' : foes.length === 4 ? 'four' : ''}` }, foes.map(p => {
         const aim = p.alive && !mate(p) && (ghost || (sel && inReach.includes(p))), hurt = sel && aim ? forecast(me, p, sel.card) : null;
         return h(aim ? 'button' : 'div', { class: `panel foe ${g.actor === p.seat ? 'turn' : ''} ${p.alive ? '' : 'dead'} ${aim ? 'aim' : ''} ${p.alive && p.life <= 3 ? 'low' : ''} ${mate(p) ? 'mate' : ''}`, vars: p.team === null ? {} : { '--team': TEAM_COLORS[p.team] }, 'data-seat': p.seat, 'data-k': 'foe' + p.seat, onclick: !aim ? null : ghost ? () => send('slipper', { target: p.seat }) : () => send('play', { card: sel.card, pick: sel.pick, target: p.seat }) },
           svg(portrait(p.hero), 'face'), stats(p), hurt === null ? null : h('span', { class: 'hurt' }, hurt >= p.life ? tr('Knockout!') : h('bdi', { dir: 'ltr' }, hurt ? `−${hurt}` : '0')));
       })),
-      h('div', { class: 'mid' },
-        h('div', { class: `torch ${g.torch ? '' : 'out'}`, title: tr('Rounds of light left') }, svg(FLAME), h('div', {}, h('strong', {}, String(g.torch)), g.torch ? tr('light left') : tr('dark: lose {x} life a turn', { x: darkCost(g) }))),
+      g.over ? awards(g) : null,
+      h('section', { class: `spot ${latest?.t === me.hero ? 'atme' : ''}`, 'aria-label': tr('Last card played') }, latest ? playRow(latest) : h('p', { class: 'quiet' }, tr('No cards played yet.'))),
+      h('div', { class: 'dock' }, h('div', { class: 'mid' },
+        h('div', { class: `torch ${g.torch ? '' : 'out'}`, title: tr('Rounds of light left') }, svg(FLAME), h('div', {}, h('strong', {}, String(g.torch)), h('span', {}, g.over ? '' : g.torch ? tr('light left') : tr('dark: lose {x} life a turn', { x: darkCost(g) })))),
         h('p', { class: 'status', 'aria-live': 'polite' }, status),
         mine ? h('button', { class: 'btn', 'data-k': 'end', onclick: () => sel ? cancel() : send('end') }, sel ? tr('Cancel') : tr('End turn')) : null,
         g.over ? (S.you === S.host ? h('button', { class: 'btn go', onclick: () => send('again') }, tr('New match')) : h('p', { class: 'quiet' }, tr('Waiting for the host.'))) : null),
-      g.over ? awards(g) : null,
-      h('section', { class: `spot ${latest?.t === me.hero ? 'atme' : ''}`, 'aria-label': tr('Last card played') }, latest ? playRow(latest) : h('p', { class: 'quiet' }, tr('No cards played yet.'))),
-      h('div', { class: `panel me ${mine ? 'turn' : ''} ${me.alive ? '' : 'dead'} ${me.alive && me.life <= 3 ? 'low' : ''}`, 'data-seat': me.seat }, svg(portrait(me.hero), 'face'), stats(me),
-        h('div', { class: `major t-${THEME[me.hero]} ${me.earned ? 'ready' : ''}`, vars: { '--hero': HEROES[me.hero].color } },
-          svg(art(M.name), 'art'), h('b', {}, tr(M.name)), h('small', {}, tr(M.text)), h('small', { class: 'when' }, me.earned ? tr('Major power card in play') : tr('Fill your Fury to earn this card ({x} of 8)', { x: me.fury })))),
+      h('div', { class: `panel me ${mine ? 'turn' : ''} ${me.alive ? '' : 'dead'} ${me.alive && me.life <= 3 ? 'low' : ''}`, 'data-seat': me.seat }, svg(portrait(me.hero), 'face'), stats(me), major()),
       h('div', { class: 'hand', role: 'group', 'aria-label': tr('Your hand') }, [...me.hand].sort((a, b) => !!CARDS[b].major - !!CARDS[a].major).map(id => cardEl(id, { 'data-k': 'c' + id, class: sel?.card === id ? 'sel' : fresh.includes(id) ? 'dealt' : '', delay: fresh.indexOf(id) * 90, disabled: !mine || (!!g.only && !g.only.includes(id)), onclick: () => playCard(id) })))),
+      h('div', { class: 'below' }, major())),
     h('section', { class: 'box log', 'aria-label': tr('What happened'), tabindex: 0 }, h('h3', {}, tr('What happened')), history.reverse().map(playRow)));
 }
 
@@ -563,33 +606,37 @@ function celebrate(before) {
   const panel = hero => app.querySelector(`[data-seat="${g.players.findIndex(p => p.hero === hero)}"]`);
   const color = hero => HEROES[hero].color;
   let at = 0, by = null;
+  const hits = l => INFO[l.c].s || l.t;
+  const strike = (ms, l) => setTimeout(() => act(panel(l.h), 'attack', { toward: panel(l.t) }), Math.max(0, ms * pace - 270)); // the lunge peaks 270 ms in, just as the damage lands
+  for (const l of lines) if (l.text === '{h} falls.') panel(l.h)?.classList.remove('dead'); // still standing until the blow is shown
   const step = (ms, show) => { setTimeout(() => S?.g && show(), at); at += ms * pace; };
 
   for (const l of lines) {
     if (l.text.startsWith('{h} plays')) {
       by = l.h;
-      step(650, () => { sound('card'); fly(panel(l.h), l.t && panel(l.t), h('div', {}, svg(art(l.c), 'art'), h('b', {}, tr(l.c)), h('div', { class: 'icons', html: icons(INFO[l.c]) })), color(INFO[l.c].hero)); });
+      step(650, () => { sound('card'); if (!hits(l)) act(panel(l.h), 'cast'); fly(panel(l.h), l.t && panel(l.t), h('div', {}, svg(art(l.c), 'art'), h('b', {}, tr(l.c)), h('div', { class: 'icons', html: icons(INFO[l.c]) })), color(INFO[l.c].hero)); });
       const c = INFO[l.c], theme = THEME[c.hero];
-      if (c.power) step(140, () => { sound(theme); if (l.t) beam(panel(l.h), panel(l.t), color(c.hero), theme); else burst(panel(l.h)?.querySelector('.face'), color(c.hero), { count: 40, speed: 200, rise: theme === 'fire' ? 90 : 20 }); });
+      if (c.power) step(140, () => { powerSound(c.power); if (l.t) beam(panel(l.h), panel(l.t), color(c.hero), theme); else burst(panel(l.h)?.querySelector('.face'), color(c.hero), { count: 40, speed: 200, rise: theme === 'fire' ? 90 : 20 }); });
       const own = icons(c, ['w', 'm', 'd', 'a']);
-      step(420, () => { c.kind === 'basic' ? (c.s && stamp(panel(l.t), icons(c, ['s'])), own && stamp(panel(l.h), own)) : stamp(panel(l.t ?? l.h), `<span class="art">${art(l.c)}</span>`); });
+      step(420, () => { if (hits(l)) strike(420, l); c.kind === 'basic' ? (c.s && stamp(panel(l.t), icons(c, ['s'])), own && stamp(panel(l.h), own)) : stamp(panel(l.t ?? l.h), `<span class="art">${art(l.c)}</span>`); });
     } else if (l.text.startsWith('{h} unleashes')) {
       by = l.h;
-      step(1700, () => { sound('major'); moment(l.h, l.c); });
+      step(900, () => { sound('major'); moment(l.h, l.c); });
+      step(800, () => powerSound(INFO[l.c].major)); // right after the boom, while the hero fills the screen
       step(260, () => { sound(THEME[INFO[l.c].hero]); for (const p of g.players) if (l.t ? p.hero === l.t : p.hero !== l.h) beam(panel(l.h), panel(p.hero), color(INFO[l.c].hero), THEME[INFO[l.c].hero]); });
     } else if (l.text === '{h} earns {c}!') {
-      step(500, () => { sound('earn'); glow(panel(l.h), '#ffc65a'); stamp(panel(l.h), `<span class="art">${art(l.c)}</span>`); burst(panel(l.h)?.querySelector('.face'), '#ffd257', { count: 50, speed: 260, rise: 80 }); });
+      step(500, () => { sound('earn'); act(panel(l.h), 'win'); glow(panel(l.h), '#ffc65a'); stamp(panel(l.h), `<span class="art">${art(l.c)}</span>`); burst(panel(l.h)?.querySelector('.face'), '#ffd257', { count: 50, speed: 260, rise: 80 }); });
     } else if (l.text === '{h} throws a slipper at {t}!') {
       by = l.h;
-      step(700, () => { sound('card'); fly(panel(l.h), panel(l.t), h('div', { class: 'spin' }, svg(picture('Slipper', color(l.h)), 'art')), color(l.h)); });
-      step(200, () => { sound('slap'); shake(panel(l.t), 12); burst(panel(l.t)?.querySelector('.face'), '#ffd257', { count: 16 }); });
+      step(700, () => { sound('card'); strike(700, l); fly(panel(l.h), panel(l.t), h('div', { class: 'spin' }, svg(picture('Slipper', color(l.h)), 'art')), color(l.h)); });
+      step(200, () => { sound('slap'); act(panel(l.t), 'hurt'); shake(panel(l.t), 12); burst(panel(l.t)?.querySelector('.face'), '#ffd257', { count: 16 }); });
     } else if (l.text === '{h} loses {x} life.') {
       const from = color(by ?? l.h);
-      step(240, () => { sound('hit'); slash(panel(l.h), from); shake(panel(l.h), 4 + l.x * 2); burst(panel(l.h)?.querySelector('.face'), '#ff5b45', { count: 10 + l.x * 7 }); number(panel(l.h), `−${l.x}`, 'var(--blood)', l.x); if (l.x >= 4) { flash('#ff5b45'); shake(app.querySelector('.play'), 9); } });
+      step(240, () => { sound('hit'); act(panel(l.h), 'hurt'); ring(panel(l.h), from, l.x); slash(panel(l.h), from); shake(panel(l.h), 4 + l.x * 2); burst(panel(l.h)?.querySelector('.face'), '#ff5b45', { count: 10 + l.x * 7 }); number(panel(l.h), `−${l.x}`, 'var(--blood)', l.x); if (l.x >= 4) { flash('#ff5b45'); shake(app.querySelector('.play'), 9); } });
     } else if (l.text === "{h}'s ward blocks {x}.") {
-      step(200, () => { sound('block'); glow(panel(l.h), '#8fbddb'); burst(panel(l.h)?.querySelector('.face'), '#bfe4ff', { count: 14 }); number(panel(l.h), `−${l.x}`, 'var(--ward)'); });
+      step(200, () => { sound('block'); act(panel(l.h), 'block'); ring(panel(l.h), '#8fbddb'); glow(panel(l.h), '#8fbddb'); burst(panel(l.h)?.querySelector('.face'), '#bfe4ff', { count: 14 }); number(panel(l.h), `−${l.x}`, 'var(--ward)'); });
     } else if (l.text === '{h} mends {x}.') {
-      step(200, () => { sound('mend'); glow(panel(l.h), '#9ccb77'); burst(panel(l.h)?.querySelector('.face'), '#b9f08f', { count: 20, speed: 70, rise: 70 }); number(panel(l.h), `+${l.x}`, 'var(--mend)'); });
+      step(200, () => { sound('mend'); act(panel(l.h), 'mend'); glow(panel(l.h), '#9ccb77'); burst(panel(l.h)?.querySelector('.face'), '#b9f08f', { count: 20, speed: 70, rise: 70 }); number(panel(l.h), `+${l.x}`, 'var(--mend)'); });
     } else if (l.text === '{h} draws {x}.') {
       step(160, () => { sound('deal'); number(panel(l.h), `+${l.x}`, 'var(--bone)'); });
     } else if (l.text === '{h} gains {x} ward.') {
@@ -597,12 +644,12 @@ function celebrate(before) {
     } else if (l.text.includes('smoke') || l.text.includes('calm') || l.text.includes('hex')) {
       step(260, () => { sound('smoke'); burst(panel(l.h)?.querySelector('.face'), '#8d86a8', { count: 34, speed: 90, rise: 40, size: 6 }); });
     } else if (l.text === '{h} falls.') {
-      step(520, () => { sound('fall'); shake(app.querySelector('.play'), 10); burst(panel(l.h)?.querySelector('.face'), '#8a8f97', { count: 60, speed: 320, size: 4 }); });
+      step(520, () => { sound('fall'); panel(l.h)?.classList.add('dead'); act(panel(l.h), 'fall'); shake(app.querySelector('.play'), 10); burst(panel(l.h)?.querySelector('.face'), '#8a8f97', { count: 60, speed: 320, size: 4 }); });
     } else if (l.text.startsWith('The torch goes out')) {
       step(500, () => { sound('dark'); burst(app.querySelector('.torch svg'), '#ffb14d', { count: 50, speed: 160, rise: 60 }); });
     }
   }
-  if (g.over && !old.over) step(0, () => { sound(won(g) ? 'win' : 'lose'); confetti(['#ffd257', '#f3a23f', '#fff2c4', color(g.players[g.winner].hero)]); for (let i = 0; i < 4; i++) setTimeout(() => burst(panel(g.players[g.winner].hero), ['#ffd257', '#f3a23f', '#fff2c4'][i % 3], { count: 50, speed: 380, rise: 90, size: 4 }), i * 260); });
+  if (g.over && !old.over) step(0, () => { sound(won(g) ? 'win' : 'lose'); act(panel(g.players[g.winner].hero), 'win', { times: 5 }); confetti(['#ffd257', '#f3a23f', '#fff2c4', color(g.players[g.winner].hero)]); for (let i = 0; i < 4; i++) setTimeout(() => burst(panel(g.players[g.winner].hero), ['#ffd257', '#f3a23f', '#fff2c4'][i % 3], { count: 50, speed: 380, rise: 90, size: 4 }), i * 260); });
   else if (g.actor === S.you && old.actor !== S.you) step(0, () => { if (S.g.actor === S.you) { sound('turn'); if (g.players[S.you].life <= 3) sound('heart'); } });
 }
 
@@ -612,7 +659,11 @@ function moment(hero, name) {
   const el = h('div', { class: 'moment', vars: { '--hero': HEROES[hero].color }, html: portrait(hero) });
   el.append(h('strong', {}, tr(name)), h('span', {}, heroName(hero)), h('q', {}, tr(LINES[hero])),
     ...Array.from({ length: 14 }, (_, i) => h('i', { class: 'rain', html: art(name), vars: { left: `${(i * 37 + 5) % 100}%`, 'animation-delay': `${(i % 7) * 0.13}s`, '--turn': `${i % 2 ? 50 : -50}deg` } })));
+  el.prepend(h('i', { class: 'rays' }));
   document.body.append(el);
+  scene(THEME[hero]);
+  setTimeout(() => act(el, 'cast'), 420);
+  setTimeout(() => { act(el, 'attack'); flash(HEROES[hero].color); }, 1150);
   for (const wait of [80, 700]) setTimeout(() => burst(el.querySelector('svg'), HEROES[hero].color, { count: 70, speed: 520, size: 4 }), wait);
   setTimeout(() => shake(app.querySelector('.play'), 12), 700); // lands with the boom in the sound
   setTimeout(() => el.remove(), 2300);
